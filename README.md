@@ -1,6 +1,6 @@
-# YT-Music Lite
+# SonaLite
 
-A lightweight, native Windows desktop music player for **YouTube**, **SoundCloud**, and **Spotify** built with **Rust**, **Slint**, **Win32 API**, **mpv**, and **yt-dlp**.
+Ultra-lightweight multi-source desktop music player for Windows built with Rust, Slint, and mpv. Stream from YouTube, SoundCloud, and Spotify links with global media keys and system tray support.
 
 Designed for low steady-state memory usage with no console window and no embedded web browser.
 
