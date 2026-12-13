@@ -469,7 +469,7 @@ mod tests {
 
     #[test]
     fn test_playlist_crud_temp_dir() {
-        let dir = env::temp_dir().join(format!("ytmusic_test_pl_{}", std::process::id()));
+        let dir = env::temp_dir().join(format!("sonalite_test_pl_{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
 
         let tracks = vec![Track {
@@ -489,7 +489,7 @@ mod tests {
 
     #[test]
     fn test_append_to_playlist_deduplicates() {
-        let dir = env::temp_dir().join(format!("ytmusic_test_pl_append_{}", std::process::id()));
+        let dir = env::temp_dir().join(format!("sonalite_test_pl_append_{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
 
         let initial = vec![Track {

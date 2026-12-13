@@ -44,7 +44,7 @@ if (-not $SkipBuild) {
     }
 }
 
-$ExePath = Join-Path $RepoRoot "target\release\ytmusic-lite.exe"
+$ExePath = Join-Path $RepoRoot "target\release\sonalite.exe"
 if (-not (Test-Path -LiteralPath $ExePath -PathType Leaf)) {
     throw "Release binary not found at $ExePath. Run without -SkipBuild first."
 }

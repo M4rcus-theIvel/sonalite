@@ -3814,6 +3814,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "sonalite"
+version = "3.1.0"
+dependencies = [
+ "image",
+ "slint",
+ "slint-build",
+ "windows-sys 0.59.0",
+]
+
+[[package]]
 name = "spin_on"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5271,16 +5281,6 @@ dependencies = [
  "quote",
  "syn 3.0.10",
  "synstructure",
-]
-
-[[package]]
-name = "ytmusic-lite"
-version = "3.1.0"
-dependencies = [
- "image",
- "slint",
- "slint-build",
- "windows-sys 0.59.0",
 ]
 
 [[package]]

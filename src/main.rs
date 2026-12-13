@@ -1267,7 +1267,7 @@ fn run_app(smoke_test: bool) -> Result<i32, String> {
     );
 
     let pipe_name = if smoke_test {
-        format!(r"\\.\pipe\ytmusic_mpv_{}", std::process::id())
+        format!(r"\\.\pipe\sonalite_mpv_{}", std::process::id())
     } else {
         DEFAULT_PIPE.to_string()
     };

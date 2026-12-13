@@ -70,7 +70,7 @@ mod tests {
 
     #[test]
     fn test_settings_load_missing_and_roundtrip() {
-        let dir = env::temp_dir().join(format!("ytmusic_test_settings_{}", std::process::id()));
+        let dir = env::temp_dir().join(format!("sonalite_test_settings_{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let path = dir.join("settings.json");
 

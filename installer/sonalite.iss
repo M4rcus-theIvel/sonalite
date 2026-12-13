@@ -46,7 +46,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "installdeps"; Description: "Install required dependencies (mpv && yt-dlp) via winget if missing"; GroupDescription: "Dependencies:"
 
 [Files]
-Source: "..\target\release\ytmusic-lite.exe"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Flags: ignoreversion
+Source: "..\target\release\sonalite.exe"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Flags: ignoreversion
 Source: "install-deps.ps1"; DestDir: "{tmp}"; Flags: deleteafterinstall
 
 [Icons]

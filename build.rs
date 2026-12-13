@@ -48,7 +48,7 @@ fn main() {
             .expect("Failed to execute rc.exe");
         assert!(status.success(), "rc.exe failed compiling assets/app.rc");
         println!(
-            "cargo:rustc-link-arg-bin=ytmusic-lite={}",
+            "cargo:rustc-link-arg-bin=sonalite={}",
             res_path.display()
         );
     }

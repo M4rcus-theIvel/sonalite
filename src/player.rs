@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 use crate::settings::{is_en, tr};
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-pub const DEFAULT_PIPE: &str = r"\\.\pipe\ytmusic_mpv";
+pub const DEFAULT_PIPE: &str = r"\\.\pipe\sonalite_mpv";
 
 pub fn find_mpv_in(
     exe_dir: Option<&Path>,
@@ -595,7 +595,7 @@ mod tests {
 
     #[test]
     fn test_find_mpv_in_prefers_exe_over_com() {
-        let base = env::temp_dir().join(format!("ytmusic_test_mpv_{}", std::process::id()));
+        let base = env::temp_dir().join(format!("sonalite_test_mpv_{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).unwrap();
         fs::write(base.join("mpv.com"), b"").unwrap();

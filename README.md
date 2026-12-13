@@ -50,7 +50,7 @@ Download the latest single-file installer (`SonaLite-Setup-<version>.exe`) from 
 - [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) (`yt-dlp.exe`, e.g. `winget install yt-dlp.yt-dlp`)
 - `curl.exe` (included out of the box on Windows 10/11)
 
-`ytmusic-lite.exe` automatically looks for `mpv.exe` and `yt-dlp.exe` next to the executable, in `PATH`, and in standard WinGet / Program Files locations.
+`sonalite.exe` automatically looks for `mpv.exe` and `yt-dlp.exe` next to the executable, in `PATH`, and in standard WinGet / Program Files locations.
 
 ### Build Dependencies (when building from source)
 - **Rust MSVC toolchain** (Edition 2021)
@@ -68,12 +68,12 @@ cargo test
 cargo build --release
 
 # Launch the app
-.\target\release\ytmusic-lite.exe
+.\target\release\sonalite.exe
 ```
 
 ### Smoke Test
 ```powershell
-.\target\release\ytmusic-lite.exe --smoke-test
+.\target\release\sonalite.exe --smoke-test
 ```
 > **Note:** `--smoke-test` opens the GUI window, requires an active internet connection along with `yt-dlp.exe`, `mpv.exe`, and `curl.exe`, verifies Unicode search & JPEG thumbnail loading, and briefly plays a 440 Hz sine test tone through `mpv` to confirm end-of-file auto-advance.
 
@@ -83,7 +83,7 @@ Requires [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSo
 ```powershell
 .\installer\build-installer.ps1
 ```
-This builds the release binary and outputs `dist\SonaLite-Setup-<version>.exe`. Pass `-SkipBuild` if `target\release\ytmusic-lite.exe` is already built.
+This builds the release binary and outputs `dist\SonaLite-Setup-<version>.exe`. Pass `-SkipBuild` if `target\release\sonalite.exe` is already built.
 
 ---
 

@@ -1381,7 +1381,7 @@ mod tests {
 
     #[test]
     fn test_cookies_args_and_find_ytdlp() {
-        let base = env::temp_dir().join(format!("ytmusic_test_ext_{}", std::process::id()));
+        let base = env::temp_dir().join(format!("sonalite_test_ext_{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).unwrap();
 

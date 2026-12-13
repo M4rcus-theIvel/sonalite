@@ -1,8 +1,8 @@
 [package]
-name = "ytmusic-lite"
+name = "sonalite"
 version = "3.1.0"
 edition = "2021"
-description = "Lightweight native Windows music player for YouTube, SoundCloud, and Spotify built with Rust, Slint, and mpv."
+description = "Ultra-lightweight multi-source desktop music player for Windows built with Rust, Slint, and mpv."
 license = "MIT"
 
 [dependencies]

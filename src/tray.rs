@@ -73,7 +73,7 @@ fn to_wide(s: &str) -> Vec<u16> {
 }
 
 pub fn show_fatal_error(msg: &str) {
-    let title = to_wide("YT-Music Lite");
+    let title = to_wide("SonaLite");
     let body = to_wide(msg);
     unsafe {
         MessageBoxW(std::ptr::null_mut(), body.as_ptr(), title.as_ptr(), MB_OK | MB_ICONERROR);
@@ -341,7 +341,7 @@ impl TrayHandle {
 
         let handle = thread::spawn(move || unsafe {
             let hinst = GetModuleHandleW(std::ptr::null());
-            let cls_name = to_wide("YTMusicTrayHelper");
+            let cls_name = to_wide("SonaLiteTrayHelper");
             let wc = WNDCLASSW {
                 style: 0,
                 lpfnWndProc: Some(helper_wnd_proc),
@@ -356,7 +356,7 @@ impl TrayHandle {
             };
             RegisterClassW(&wc);
 
-            let title = to_wide("YTMusicTray");
+            let title = to_wide("SonaLiteTray");
             let hwnd = CreateWindowExW(
                 0,
                 cls_name.as_ptr(),
@@ -388,7 +388,7 @@ impl TrayHandle {
             nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
             nid.uCallbackMessage = WM_APP_TRAY;
             nid.hIcon = icon;
-            let tip = to_wide("YT-Music Lite");
+            let tip = to_wide("SonaLite");
             let n = tip.len().min(nid.szTip.len());
             nid.szTip[..n].copy_from_slice(&tip[..n]);
             Shell_NotifyIconW(NIM_ADD, &nid);
