@@ -4,15 +4,20 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::thread::{self, JoinHandle};
+use std::time::Duration;
 
 use crate::settings::{is_en, tr};
 
-use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
+use windows_sys::Win32::Foundation::{
+    CloseHandle, GetLastError, BOOL, ERROR_ALREADY_EXISTS, HANDLE, HWND, LPARAM, LRESULT, POINT,
+    WPARAM,
+};
 use windows_sys::Win32::Graphics::Gdi::{
     CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, BITMAPINFO, BITMAPINFOHEADER,
     BI_RGB, DIB_RGB_COLORS,
 };
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::System::Threading::CreateMutexW;
 use windows_sys::Win32::UI::Controls::Dialogs::{
     GetOpenFileNameW, GetSaveFileNameW, OFN_FILEMUSTEXIST, OFN_NOCHANGEDIR, OFN_OVERWRITEPROMPT,
     OFN_PATHMUSTEXIST, OPENFILENAMEW,
@@ -24,14 +29,15 @@ use windows_sys::Win32::UI::Shell::{
     Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CallNextHookEx, CreateIconIndirect, CreatePopupMenu, CreateWindowExW,
-    DefWindowProcW, DestroyIcon, DestroyMenu, DestroyWindow, DispatchMessageW, GetCursorPos,
-    GetMessageW, MessageBoxW, PostMessageW, PostQuitMessage, RegisterClassW, SetForegroundWindow,
-    SetWindowsHookExW, TrackPopupMenu, TranslateMessage, UnhookWindowsHookEx, HHOOK, HICON,
-    ICONINFO, KBDLLHOOKSTRUCT, MB_ICONERROR, MB_OK, MF_STRING, MSG, TPM_BOTTOMALIGN, TPM_LEFTALIGN,
-    TPM_RIGHTBUTTON, WH_KEYBOARD_LL, WM_APP, WM_CLOSE, WM_COMMAND, WM_DESTROY, WM_KEYDOWN,
-    WM_KEYUP, WM_LBUTTONDBLCLK, WM_LBUTTONUP, WM_NULL, WM_RBUTTONUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
-    WNDCLASSW, WS_POPUP,
+    AllowSetForegroundWindow, AppendMenuW, CallNextHookEx, CreateIconIndirect, CreatePopupMenu,
+    CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyMenu, DestroyWindow, DispatchMessageW,
+    EnumWindows, FindWindowW, GetCursorPos, GetMessageW, GetWindowTextW,
+    GetWindowThreadProcessId, IsIconic, MessageBoxW, PostMessageW, PostQuitMessage, RegisterClassW,
+    SetForegroundWindow, SetWindowsHookExW, ShowWindow, TrackPopupMenu, TranslateMessage,
+    UnhookWindowsHookEx, HHOOK, HICON, ICONINFO, KBDLLHOOKSTRUCT, MB_ICONERROR, MB_OK, MF_STRING,
+    MSG, SW_RESTORE, TPM_BOTTOMALIGN, TPM_LEFTALIGN, TPM_RIGHTBUTTON, WH_KEYBOARD_LL, WM_APP,
+    WM_CLOSE, WM_COMMAND, WM_DESTROY, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDBLCLK, WM_LBUTTONUP,
+    WM_NULL, WM_RBUTTONUP, WM_SYSKEYDOWN, WM_SYSKEYUP, WNDCLASSW, WS_POPUP,
 };
 
 const TRAY_UID: u32 = 1;
@@ -39,11 +45,17 @@ const ID_TRAY_SHOW: usize = 201;
 const ID_TRAY_PLAY_PAUSE: usize = 202;
 const ID_TRAY_QUIT: usize = 203;
 
+const SINGLE_INSTANCE_MUTEX: &str = r"Local\SonaLite_SingleInstance_Mutex";
+const HELPER_CLASS_NAME: &str = "SonaLiteTrayHelper";
+const HELPER_WINDOW_TITLE: &str = "SonaLiteTray";
+const HELPER_WINDOW_TITLE_SMOKE: &str = "SonaLiteTraySmoke";
+
 const WM_APP_TRAY: u32 = WM_APP + 1;
 const WM_APP_MEDIA_PLAY_PAUSE: u32 = WM_APP + 10;
 const WM_APP_MEDIA_NEXT: u32 = WM_APP + 11;
 const WM_APP_MEDIA_PREV: u32 = WM_APP + 12;
 const WM_APP_MEDIA_STOP: u32 = WM_APP + 13;
+const WM_APP_SHOW: u32 = WM_APP + 14;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TrayAction {
@@ -296,6 +308,10 @@ unsafe extern "system" fn helper_wnd_proc(
             emit_action(TrayAction::Stop);
             0
         }
+        WM_APP_SHOW => {
+            emit_action(TrayAction::Show);
+            0
+        }
         WM_CLOSE => {
             DestroyWindow(hwnd);
             0
@@ -332,7 +348,7 @@ pub struct TrayHandle {
 }
 
 impl TrayHandle {
-    pub fn spawn<F>(cb: F) -> Result<Self, String>
+    pub fn spawn<F>(smoke_test: bool, cb: F) -> Result<Self, String>
     where
         F: Fn(TrayAction) + Send + Sync + 'static,
     {
@@ -341,7 +357,7 @@ impl TrayHandle {
 
         let handle = thread::spawn(move || unsafe {
             let hinst = GetModuleHandleW(std::ptr::null());
-            let cls_name = to_wide("SonaLiteTrayHelper");
+            let cls_name = to_wide(HELPER_CLASS_NAME);
             let wc = WNDCLASSW {
                 style: 0,
                 lpfnWndProc: Some(helper_wnd_proc),
@@ -356,7 +372,11 @@ impl TrayHandle {
             };
             RegisterClassW(&wc);
 
-            let title = to_wide("SonaLiteTray");
+            let title = to_wide(if smoke_test {
+                HELPER_WINDOW_TITLE_SMOKE
+            } else {
+                HELPER_WINDOW_TITLE
+            });
             let hwnd = CreateWindowExW(
                 0,
                 cls_name.as_ptr(),
@@ -447,5 +467,124 @@ impl TrayHandle {
 impl Drop for TrayHandle {
     fn drop(&mut self) {
         self.shutdown();
+    }
+}
+
+pub struct SingleInstanceGuard {
+    handle: HANDLE,
+}
+
+impl Drop for SingleInstanceGuard {
+    fn drop(&mut self) {
+        if !self.handle.is_null() {
+            unsafe {
+                CloseHandle(self.handle);
+            }
+        }
+    }
+}
+
+pub fn acquire_single_instance(name: &str) -> Option<SingleInstanceGuard> {
+    let wide = to_wide(name);
+    let handle = unsafe { CreateMutexW(std::ptr::null(), 0, wide.as_ptr()) };
+    let err = unsafe { GetLastError() };
+    drop(wide);
+    if handle.is_null() {
+        return Some(SingleInstanceGuard { handle });
+    }
+    if err == ERROR_ALREADY_EXISTS {
+        unsafe {
+            CloseHandle(handle);
+        }
+        return None;
+    }
+    Some(SingleInstanceGuard { handle })
+}
+
+pub fn acquire_default_single_instance() -> Option<SingleInstanceGuard> {
+    acquire_single_instance(SINGLE_INSTANCE_MUTEX)
+}
+
+pub fn notify_existing_instance() {
+    let cls = to_wide(HELPER_CLASS_NAME);
+    let title = to_wide(HELPER_WINDOW_TITLE);
+    for attempt in 0..10 {
+        let hwnd = unsafe { FindWindowW(cls.as_ptr(), title.as_ptr()) };
+        if !hwnd.is_null() {
+            let mut pid = 0u32;
+            unsafe {
+                GetWindowThreadProcessId(hwnd, &mut pid);
+                if pid != 0 {
+                    AllowSetForegroundWindow(pid);
+                }
+                PostMessageW(hwnd, WM_APP_SHOW, 0, 0);
+            }
+            return;
+        }
+        if attempt + 1 < 10 {
+            thread::sleep(Duration::from_millis(50));
+        }
+    }
+}
+
+struct EnumWindowSearch<'a> {
+    pid: u32,
+    helper_hwnd: isize,
+    expected_title: &'a str,
+    found: HWND,
+}
+
+unsafe extern "system" fn enum_app_window_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
+    let state = &mut *(lparam as *mut EnumWindowSearch<'_>);
+    if hwnd as isize == state.helper_hwnd {
+        return 1;
+    }
+    let mut pid = 0u32;
+    GetWindowThreadProcessId(hwnd, &mut pid);
+    if pid != state.pid {
+        return 1;
+    }
+    let mut buf = [0u16; 128];
+    let len = GetWindowTextW(hwnd, buf.as_mut_ptr(), buf.len() as i32);
+    if len > 0 && String::from_utf16_lossy(&buf[..len as usize]) == state.expected_title {
+        state.found = hwnd;
+        return 0;
+    }
+    1
+}
+
+pub fn focus_app_window(expected_title: &str) {
+    let mut search = EnumWindowSearch {
+        pid: std::process::id(),
+        helper_hwnd: HELPER_HWND.load(Ordering::Relaxed),
+        expected_title,
+        found: std::ptr::null_mut(),
+    };
+    unsafe {
+        EnumWindows(
+            Some(enum_app_window_proc),
+            (&mut search as *mut EnumWindowSearch<'_>) as LPARAM,
+        );
+        if !search.found.is_null() {
+            if IsIconic(search.found) != 0 {
+                ShowWindow(search.found, SW_RESTORE);
+            }
+            SetForegroundWindow(search.found);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_single_instance_mutex_blocks_second_and_releases_on_drop() {
+        let name = format!(r"Local\SonaLite_Test_{}", std::process::id());
+        let first = acquire_single_instance(&name);
+        assert!(first.is_some());
+        assert!(acquire_single_instance(&name).is_none());
+        drop(first);
+        assert!(acquire_single_instance(&name).is_some());
     }
 }

@@ -26,7 +26,10 @@ use slint::{
     CloseRequestResponse, ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer,
     SharedString, VecModel,
 };
-use tray::{open_json_dialog, save_json_dialog, show_fatal_error, TrayAction, TrayHandle};
+use tray::{
+    acquire_default_single_instance, focus_app_window, notify_existing_instance, open_json_dialog,
+    save_json_dialog, show_fatal_error, TrayAction, TrayHandle,
+};
 
 slint::include_modules!();
 
@@ -1243,6 +1246,18 @@ impl AppBackend {
 }
 
 fn run_app(smoke_test: bool) -> Result<i32, String> {
+    let _instance_guard = if smoke_test {
+        None
+    } else {
+        match acquire_default_single_instance() {
+            Some(guard) => Some(guard),
+            None => {
+                notify_existing_instance();
+                return Ok(0);
+            }
+        }
+    };
+
     let loaded_settings = load_settings_from(&settings_path());
     set_lang(loaded_settings.lang_en);
 
@@ -1292,13 +1307,22 @@ fn run_app(smoke_test: bool) -> Result<i32, String> {
     )?);
     player.set_volume(80);
 
-    let tray = TrayHandle::spawn(|action| {
+    let tray = TrayHandle::spawn(smoke_test, |action| {
         let _ = slint::invoke_from_event_loop(move || {
             with_backend(|rc| match action {
                 TrayAction::Show => {
-                    if let Some(ui) = rc.borrow().ui() {
+                    let ui_opt = {
+                        let st = rc.borrow();
+                        if st.quitting {
+                            None
+                        } else {
+                            st.ui()
+                        }
+                    };
+                    if let Some(ui) = ui_opt {
                         ui.window().set_minimized(false);
                         let _ = ui.show();
+                        focus_app_window("SonaLite");
                     }
                 }
                 TrayAction::TogglePause => rc.borrow_mut().on_toggle_pause(),
