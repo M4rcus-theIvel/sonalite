@@ -1,0 +1,10 @@
+/target/
+/legacy-python/
+/SPEC*.md
+/settings.json
+/playlists/
+cookies.txt
+*.exe
+*.dll
+*.pdb
+

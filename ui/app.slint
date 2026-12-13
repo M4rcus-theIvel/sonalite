@@ -1,0 +1,1744 @@
+export struct TrackItem {
+    title: string,
+    meta: string,
+    active: bool,
+}
+
+export struct QueueRow {
+    title: string,
+    meta: string,
+    active: bool,
+    is-group: bool,
+    expanded: bool,
+    indented: bool,
+    queue-idx: int,
+    group-id: int,
+}
+
+global Theme {
+    in-out property <bool> light: false;
+
+    out property <color> bg: light ? #F4F5F7 : #121212;
+    out property <color> card: light ? #FFFFFF : #1E1E1E;
+    out property <color> border: light ? #E0E2E7 : #282828;
+    out property <color> input-bg: light ? #FFFFFF : #1E1E1E;
+    out property <color> input-border: light ? #D0D4DC : #2C2C2C;
+    out property <color> surface: light ? #ECEEF2 : #242424;
+    out property <color> surface-hover: light ? #E2E5EB : #2C2C2C;
+    out property <color> surface-pressed: light ? #D6DAE3 : #333333;
+    out property <color> surface-active: light ? #E4F5EA : #1E3A28;
+    out property <color> surface-active-pressed: light ? #D2EEDD : #1A4D2B;
+    out property <color> row-hover: light ? #F0F2F5 : #252525;
+    out property <color> row-selected: light ? #E4E8EF : #2A2A2A;
+    out property <color> row-group: light ? #F3F4F7 : #232323;
+    out property <color> row-group-hover: light ? #E8EBF0 : #2B2B2B;
+    out property <color> row-active: light ? #E4F5EA : #223529;
+    out property <color> row-indent-bar: light ? #CBD0DA : #3A3A3A;
+    out property <color> thumb-bg: light ? #E8EAEE : #141414;
+    out property <color> thumb-icon: light ? #B0B5BF : #3E3E3E;
+    out property <color> slider-track: light ? #D4D8E0 : #333333;
+    out property <color> slider-disabled: light ? #B8BDC7 : #4A4A4A;
+    out property <color> slider-thumb: light ? #181818 : #FFFFFF;
+    out property <color> scroll-track: light ? #ECEEF2 : #1A1A1A;
+    out property <color> scroll-thumb: light ? #C4C9D2 : #3A3A3A;
+    out property <color> scroll-thumb-hover: light ? #9FA6B2 : #5A5A5A;
+    out property <color> tab-hover: light ? #EAECEF : #181818;
+    out property <color> text-primary: light ? #16181D : #FFFFFF;
+    out property <color> text-btn: light ? #1F2329 : #EAEAEA;
+    out property <color> text-secondary: light ? #5F6672 : #A0A0A0;
+    out property <color> text-muted: light ? #6C7380 : #9A9A9A;
+    out property <color> text-subtle: light ? #6E7684 : #8A8A8A;
+    out property <color> text-dim: light ? #858C99 : #6E6E6E;
+    out property <color> placeholder: light ? #8A919E : #7A7A7A;
+    out property <color> source-yt: light ? #1F2329 : #E0E0E0;
+    out property <color> source-sc: light ? #E04B00 : #FF7733;
+    out property <color> btn-icon-bg: light ? #E6E9EF : #2A2A2A;
+    out property <color> btn-icon-bg-alt: light ? #E8EBF0 : #2E2E2E;
+    out property <color> btn-icon-hover: light ? #DADEE6 : #343434;
+    out property <color> btn-icon-pressed: light ? #CFD4DF : #3B3B3B;
+    out property <color> danger-hover: light ? #D94848 : #7A2B2B;
+    out property <color> danger-pressed: light ? #B83535 : #5A2222;
+    out property <color> update-hover: light ? #2B6CB0 : #2C6BA5;
+    out property <color> update-pressed: light ? #1E4E79 : #1F4E79;
+    out property <color> modal-border: light ? #D5D9E2 : #333333;
+    out property <color> accent: #1DB954;
+    out property <color> accent-hover: #1ED760;
+    out property <color> accent-pressed: #169C46;
+    out property <color> accent-fg: #121212;
+}
+
+component RoundedInput inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder;
+    callback accepted(string);
+
+    height: 36px;
+    border-radius: 8px;
+    background: Theme.input-bg;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.accent : Theme.input-border;
+    clip: true;
+
+    TouchArea {
+        clicked => {
+            input.focus();
+        }
+    }
+
+    if root.text == "": Text {
+        x: 12px;
+        width: parent.width - 24px;
+        height: parent.height;
+        text: root.placeholder;
+        color: Theme.placeholder;
+        font-size: 13px;
+        vertical-alignment: center;
+    }
+
+    input := TextInput {
+        x: 12px;
+        width: parent.width - 24px;
+        height: parent.height;
+        text <=> root.text;
+        color: Theme.text-primary;
+        selection-background-color: Theme.accent;
+        selection-foreground-color: Theme.accent-fg;
+        font-size: 13px;
+        single-line: true;
+        vertical-alignment: center;
+        accepted => {
+            root.accepted(self.text);
+        }
+    }
+}
+
+component SlimSlider inherits Rectangle {
+    in-out property <int> value: 0;
+    in property <int> maximum: 100;
+    in property <bool> enabled: true;
+    callback preview(int);
+    callback committed(int);
+    callback canceled();
+
+    property <bool> dragging: false;
+    property <int> safe-max: Math.max(1, root.maximum);
+    property <float> ratio: Math.clamp(root.value / root.safe-max, 0.0, 1.0);
+
+    height: 18px;
+    background: transparent;
+
+    function calc-value(px: length) -> int {
+        return Math.round(Math.clamp(px / Math.max(1px, root.width), 0.0, 1.0) * root.safe-max);
+    }
+
+    track := Rectangle {
+        y: (parent.height - self.height) / 2;
+        width: parent.width;
+        height: (ta.has-hover || root.dragging) ? 5px : 4px;
+        border-radius: 2.5px;
+        background: Theme.slider-track;
+
+        Rectangle {
+            x: 0px;
+            y: 0px;
+            width: parent.width * root.ratio;
+            height: parent.height;
+            border-radius: parent.border-radius;
+            background: root.enabled ? Theme.accent : Theme.slider-disabled;
+        }
+    }
+
+    thumb := Rectangle {
+        visible: root.enabled && (ta.has-hover || root.dragging);
+        width: 12px;
+        height: 12px;
+        border-radius: 6px;
+        x: Math.clamp(root.width * root.ratio - self.width / 2, 0px, Math.max(0px, root.width - self.width));
+        y: (parent.height - self.height) / 2;
+        background: Theme.slider-thumb;
+    }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                root.dragging = true;
+                root.value = root.calc-value(self.mouse-x);
+                root.preview(root.value);
+            } else if (event.kind == PointerEventKind.up) {
+                if (root.dragging) {
+                    root.dragging = false;
+                    root.value = root.calc-value(self.mouse-x);
+                    root.committed(root.value);
+                }
+            } else if (event.kind == PointerEventKind.cancel) {
+                if (root.dragging) {
+                    root.dragging = false;
+                    root.canceled();
+                }
+            }
+        }
+        moved => {
+            if (root.dragging) {
+                root.value = root.calc-value(self.mouse-x);
+                root.preview(root.value);
+            }
+        }
+    }
+}
+
+component LoadingBar inherits Rectangle {
+    in property <bool> active: false;
+
+    height: 3px;
+    border-radius: 1.5px;
+    clip: true;
+    background: root.active ? Theme.slider-track : transparent;
+
+    if root.active: Rectangle {
+        property <float> t: Math.mod(animation-tick() / 1.1s, 1.0);
+        width: parent.width * 0.35;
+        height: parent.height;
+        x: -self.width + (parent.width + self.width) * t;
+        y: 0px;
+        border-radius: 1.5px;
+        background: Theme.accent;
+    }
+}
+
+component DarkScrollView inherits Rectangle {
+    in property <length> content-height: 0px;
+    out property <length> viewport-width: flick.width;
+    in-out property <length> content-y <=> flick.content-y;
+
+    background: transparent;
+    clip: true;
+
+    flick := Flickable {
+        x: 0px;
+        y: 0px;
+        width: parent.width - (sb-track.visible ? 10px : 0px);
+        height: parent.height;
+        content-height: root.content-height;
+        content-width: self.width;
+        interactive: true;
+
+        @children
+    }
+
+    sb-track := Rectangle {
+        visible: flick.content-height > flick.height && flick.height > 0px;
+        x: parent.width - 6px;
+        y: 2px;
+        width: 6px;
+        height: parent.height - 4px;
+        border-radius: 3px;
+        background: Theme.scroll-track;
+
+        property <length> max-scroll: Math.max(1px, flick.content-height - flick.height);
+        property <length> thumb-h: Math.max(24px, self.height * (flick.height / Math.max(1px, flick.content-height)));
+        property <float> scroll-ratio: Math.clamp(-flick.content-y / self.max-scroll, 0.0, 1.0);
+
+        Rectangle {
+            x: 0px;
+            y: (parent.height - parent.thumb-h) * parent.scroll-ratio;
+            width: parent.width;
+            height: parent.thumb-h;
+            border-radius: 3px;
+            background: sb-ta.has-hover ? Theme.scroll-thumb-hover : Theme.scroll-thumb;
+        }
+
+        sb-ta := TouchArea {
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) {
+                    let ratio = Math.clamp(self.mouse-y / Math.max(1px, parent.height), 0.0, 1.0);
+                    flick.content-y = -ratio * parent.max-scroll;
+                }
+            }
+            moved => {
+                if (self.pressed) {
+                    let ratio = Math.clamp(self.mouse-y / Math.max(1px, parent.height), 0.0, 1.0);
+                    flick.content-y = -ratio * parent.max-scroll;
+                }
+            }
+        }
+    }
+}
+
+component ActionPill inherits Rectangle {
+    in property <string> label;
+    in property <bool> accent: false;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 30px;
+    border-radius: 8px;
+    background: root.accent
+        ? (ta.pressed ? Theme.accent-pressed : ta.has-hover ? Theme.accent-hover : Theme.accent)
+        : root.active
+            ? (ta.pressed ? Theme.surface-active-pressed : Theme.surface-active)
+            : (ta.pressed ? Theme.surface-pressed : ta.has-hover ? Theme.surface-hover : Theme.surface);
+    border-width: root.active && !root.accent ? 1px : 0px;
+    border-color: Theme.accent;
+
+    Text {
+        text: root.label;
+        color: root.accent ? Theme.accent-fg : (root.active ? Theme.accent : Theme.text-btn);
+        font-size: 12px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "YT-Music Lite";
+    icon: @image-url("../assets/icon_64.png");
+    preferred-width: 760px;
+    preferred-height: 480px;
+    min-width: 680px;
+    min-height: 440px;
+    background: Theme.bg;
+
+    in-out property <bool> light-theme <=> Theme.light;
+    in-out property <bool> lang-en: false;
+    in-out property <bool> settings-open: false;
+    in-out property <bool> speed-menu-open: false;
+    in-out property <string> speed-label: "1.0x";
+    in-out property <float> playback-speed: 1.0;
+    in-out property <bool> is-searching: false;
+    in-out property <bool> is-loading-track: false;
+
+    in-out property <string> search-text: "";
+    in-out property <int> search-source: 0;
+    in-out property <string> now-title: "Chưa phát bài nào";
+    in-out property <string> status-text: "Nhập từ khóa để tìm hoặc dán link YouTube / SoundCloud / Spotify";
+    in-out property <image> thumbnail;
+    in-out property <bool> has-thumbnail: false;
+    in-out property <bool> is-playing: false;
+    in-out property <bool> shuffle-on: false;
+    in-out property <bool> loop-on: false;
+    in-out property <string> loop-label: "Loop";
+    in-out property <int> pos-secs: 0;
+    in-out property <int> dur-secs: 0;
+    in-out property <string> pos-text: "00:00";
+    in-out property <string> dur-text: "00:00";
+    in-out property <int> volume: 80;
+    in-out property <int> active-tab: 0;
+    in-out property <int> selected-search: -1;
+    in-out property <[TrackItem]> search-results: [];
+    in-out property <[QueueRow]> queue-rows: [];
+    in-out property <int> queue-count: 0;
+    in-out property <[string]> playlist-names: [];
+    in-out property <string> playlist-name-input: "";
+    in-out property <bool> picker-open: false;
+    in-out property <string> picker-title: "";
+
+    callback set-light-theme(bool);
+    callback set-lang-en(bool);
+    callback select-speed(float);
+    callback submit-search(string);
+    callback play-search-item(int);
+    callback add-search-item(int);
+    callback play-queue-item(int);
+    callback remove-queue-item(int);
+    callback toggle-queue-group(int);
+    callback remove-queue-group(int);
+    callback clear-queue();
+    callback prev-track();
+    callback toggle-pause();
+    callback next-track();
+    callback toggle-shuffle();
+    callback toggle-loop();
+    callback seek-preview(int);
+    callback seek-commit(int);
+    callback seek-cancel();
+    callback volume-changed(int);
+    callback save-playlist(string);
+    callback load-playlist(string);
+    callback update-playlist(string);
+    callback delete-playlist(string);
+    callback import-playlist();
+    callback export-playlist();
+    callback open-pl-picker-search(int);
+    callback open-pl-picker-queue(int);
+    callback open-pl-picker-group(int);
+    callback confirm-add-to-playlist(string);
+    callback close-pl-picker();
+
+    HorizontalLayout {
+        padding: 14px;
+        spacing: 12px;
+
+        // Left Column: Now Playing Card
+        Rectangle {
+            width: 320px;
+            background: Theme.card;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Theme.border;
+
+            VerticalLayout {
+                padding: 14px;
+                spacing: 10px;
+
+                // 16:9 Thumbnail Container
+                Rectangle {
+                    height: 164px;
+                    border-radius: 8px;
+                    background: Theme.thumb-bg;
+                    clip: true;
+
+                    if root.has-thumbnail: Image {
+                        source: root.thumbnail;
+                        width: parent.width;
+                        height: parent.height;
+                        image-fit: cover;
+                    }
+
+                    if !root.has-thumbnail: Path {
+                        width: 44px;
+                        height: 44px;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        viewbox-width: 24;
+                        viewbox-height: 24;
+                        fill: Theme.thumb-icon;
+                        commands: "M 12 3 V 14.5 C 11.2 14.1 10.3 13.9 9.4 14.1 C 7.5 14.5 6.4 16.1 6.8 17.8 C 7.2 19.5 9 20.5 10.9 20.1 C 12.6 19.7 13.8 18.2 13.8 16.4 V 8.2 L 19 6.9 V 12.5 C 18.2 12.1 17.3 11.9 16.4 12.1 C 14.5 12.5 13.4 14.1 13.8 15.8 C 14.2 17.5 16 18.5 17.9 18.1 C 19.6 17.7 20.8 16.2 20.8 14.4 V 3 Z";
+                    }
+                }
+
+                // Title & Status
+                VerticalLayout {
+                    spacing: 3px;
+
+                    Text {
+                        text: root.now-title;
+                        color: Theme.text-primary;
+                        font-size: 14px;
+                        font-weight: 700;
+                        overflow: elide;
+                    }
+
+                    Text {
+                        text: root.status-text;
+                        color: Theme.text-secondary;
+                        font-size: 11px;
+                        overflow: elide;
+                    }
+                }
+
+                // Track Loading Indicator + Seek Bar + Timestamps
+                VerticalLayout {
+                    spacing: 2px;
+
+                    LoadingBar {
+                        active: root.is-loading-track;
+                    }
+
+                    SlimSlider {
+                        value <=> root.pos-secs;
+                        maximum: Math.max(1, root.dur-secs);
+                        enabled: root.dur-secs > 0;
+                        preview(v) => { root.seek-preview(v); }
+                        committed(v) => { root.seek-commit(v); }
+                        canceled => { root.seek-cancel(); }
+                    }
+
+                    HorizontalLayout {
+                        Text {
+                            text: root.pos-text;
+                            color: Theme.text-secondary;
+                            font-size: 11px;
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        Text {
+                            text: root.dur-text;
+                            color: Theme.text-secondary;
+                            font-size: 11px;
+                        }
+                    }
+                }
+
+                Rectangle { vertical-stretch: 1; }
+
+                // Vector Playback Controls
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 8px;
+                    height: 44px;
+
+                    // Shuffle
+                    Rectangle {
+                        width: 40px;
+                        height: 32px;
+                        y: 6px;
+                        border-radius: 8px;
+                        background: shuf-ta.has-hover ? Theme.surface-hover : transparent;
+                        Path {
+                            width: 18px;
+                            height: 18px;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            viewbox-width: 24;
+                            viewbox-height: 24;
+                            fill: root.shuffle-on ? Theme.accent : Theme.text-muted;
+                            commands: "M 16 4 L 20 8 L 16 12 V 9.5 H 14.2 L 11.8 12.6 L 14.2 15.5 H 16 V 13 L 20 17 L 16 21 V 18.5 H 13 L 9.8 14.4 L 7 18 H 4 V 15.5 H 5.8 L 8.2 12.4 L 5.8 9.5 H 4 V 7 H 7 L 9.8 10.6 L 13 6.5 H 16 Z";
+                        }
+                        shuf-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.toggle-shuffle(); }
+                        }
+                    }
+
+                    // Prev
+                    Rectangle {
+                        width: 36px;
+                        height: 36px;
+                        y: 4px;
+                        border-radius: 8px;
+                        background: prev-ta.has-hover ? Theme.surface-hover : transparent;
+                        Path {
+                            width: 18px;
+                            height: 18px;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            viewbox-width: 24;
+                            viewbox-height: 24;
+                            fill: Theme.text-btn;
+                            commands: "M 6 6 H 8.5 V 18 H 6 Z M 18 6 L 9.5 12 L 18 18 Z";
+                        }
+                        prev-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.prev-track(); }
+                        }
+                    }
+
+                    // Circular Green Play/Pause
+                    Rectangle {
+                        width: 42px;
+                        height: 42px;
+                        y: 1px;
+                        border-radius: 21px;
+                        background: pp-ta.pressed ? Theme.accent-pressed : pp-ta.has-hover ? Theme.accent-hover : Theme.accent;
+
+                        if root.is-playing: Path {
+                            width: 18px;
+                            height: 18px;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            viewbox-width: 24;
+                            viewbox-height: 24;
+                            fill: Theme.accent-fg;
+                            commands: "M 6 5 H 10 V 19 H 6 Z M 14 5 H 18 V 19 H 14 Z";
+                        }
+
+                        if !root.is-playing: Path {
+                            width: 18px;
+                            height: 18px;
+                            x: (parent.width - self.width) / 2 + 1px;
+                            y: (parent.height - self.height) / 2;
+                            viewbox-width: 24;
+                            viewbox-height: 24;
+                            fill: Theme.accent-fg;
+                            commands: "M 8 5 L 19 12 L 8 19 Z";
+                        }
+
+                        pp-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.toggle-pause(); }
+                        }
+                    }
+
+                    // Next
+                    Rectangle {
+                        width: 36px;
+                        height: 36px;
+                        y: 4px;
+                        border-radius: 8px;
+                        background: next-ta.has-hover ? Theme.surface-hover : transparent;
+                        Path {
+                            width: 18px;
+                            height: 18px;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            viewbox-width: 24;
+                            viewbox-height: 24;
+                            fill: Theme.text-btn;
+                            commands: "M 6 6 L 14.5 12 L 6 18 Z M 15.5 6 H 18 V 18 H 15.5 Z";
+                        }
+                        next-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.next-track(); }
+                        }
+                    }
+
+                    // Loop
+                    Rectangle {
+                        width: 60px;
+                        height: 32px;
+                        y: 6px;
+                        border-radius: 8px;
+                        background: loop-ta.has-hover ? Theme.surface-hover : transparent;
+                        Text {
+                            text: root.loop-label;
+                            color: root.loop-on ? Theme.accent : Theme.text-muted;
+                            font-size: 12px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        loop-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.toggle-loop(); }
+                        }
+                    }
+                }
+
+                // Slim Volume Bar + Speed Button
+                HorizontalLayout {
+                    spacing: 8px;
+                    height: 22px;
+
+                    Rectangle {
+                        width: 18px;
+                        height: 22px;
+                        Path {
+                            width: 15px;
+                            height: 15px;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            viewbox-width: 24;
+                            viewbox-height: 24;
+                            fill: Theme.text-secondary;
+                            commands: "M 3 9 V 15 H 7 L 12 20 V 4 L 7 9 Z M 15.5 8.5 C 16.8 9.5 17.5 10.7 17.5 12 C 17.5 13.3 16.8 14.5 15.5 15.5 L 14.2 14 C 15 13.4 15.5 12.7 15.5 12 C 15.5 11.3 15 10.6 14.2 10 Z";
+                        }
+                    }
+
+                    SlimSlider {
+                        horizontal-stretch: 1;
+                        y: 2px;
+                        value <=> root.volume;
+                        maximum: 100;
+                        preview(v) => { root.volume-changed(v); }
+                        committed(v) => { root.volume-changed(v); }
+                    }
+
+                    Text {
+                        width: 32px;
+                        text: root.volume + "%";
+                        color: Theme.text-secondary;
+                        font-size: 11px;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                    }
+
+                    Rectangle {
+                        width: 42px;
+                        height: 22px;
+                        border-radius: 6px;
+                        property <bool> custom-speed: Math.abs(root.playback-speed - 1.0) > 0.01;
+                        background: custom-speed
+                            ? (spd-ta.pressed ? Theme.surface-active-pressed : Theme.surface-active)
+                            : (spd-ta.pressed ? Theme.surface-pressed : spd-ta.has-hover ? Theme.surface-hover : Theme.surface);
+                        border-width: 1px;
+                        border-color: custom-speed || root.speed-menu-open ? Theme.accent : Theme.border;
+
+                        Text {
+                            text: root.speed-label;
+                            color: custom-speed ? Theme.accent : Theme.text-btn;
+                            font-size: 11px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        spd-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.speed-menu-open = !root.speed-menu-open;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Right Column: Search Bar + 3 Tabs
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 10px;
+
+            // Search Bar + Search Loading Indicator
+            VerticalLayout {
+                spacing: 4px;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    height: 36px;
+
+                    RoundedInput {
+                        horizontal-stretch: 1;
+                        text <=> root.search-text;
+                        placeholder: root.lang-en
+                            ? "Search songs or paste YouTube / SoundCloud / Spotify link..."
+                            : "Tìm bài hát hoặc dán link YouTube / SoundCloud / Spotify...";
+                        accepted(val) => { root.submit-search(val); }
+                    }
+
+                    Rectangle {
+                        width: 44px;
+                        height: 36px;
+                        border-radius: 8px;
+                        background: src-ta.has-hover ? Theme.surface-hover : Theme.card;
+                        border-width: 1px;
+                        border-color: root.search-source == 1 ? #FF5500 : (src-ta.has-hover ? Theme.accent : Theme.input-border);
+
+                        Text {
+                            text: root.search-source == 0 ? "YT" : "SC";
+                            color: root.search-source == 1 ? Theme.source-sc : Theme.source-yt;
+                            font-size: 12px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        src-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.search-source = root.search-source == 0 ? 1 : 0;
+                            }
+                        }
+                    }
+
+                    ActionPill {
+                        width: 66px;
+                        height: 36px;
+                        label: root.lang-en ? "Search" : "Tìm";
+                        accent: true;
+                        clicked => { root.submit-search(root.search-text); }
+                    }
+
+                    // Settings Button
+                    Rectangle {
+                        width: 36px;
+                        height: 36px;
+                        border-radius: 8px;
+                        background: gear-ta.pressed ? Theme.surface-pressed : gear-ta.has-hover ? Theme.surface-hover : Theme.card;
+                        border-width: 1px;
+                        border-color: gear-ta.has-hover ? Theme.accent : Theme.input-border;
+
+                        Path {
+                            width: 18px;
+                            height: 18px;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            viewbox-width: 24;
+                            viewbox-height: 24;
+                            fill: gear-ta.has-hover ? Theme.text-primary : Theme.text-secondary;
+                            commands: "M 19.14 12.94 C 19.18 12.64 19.2 12.32 19.2 12 C 19.2 11.68 19.18 11.36 19.13 11.06 L 21.16 9.48 C 21.34 9.34 21.39 9.07 21.28 8.87 L 19.36 5.55 C 19.24 5.33 18.99 5.26 18.77 5.33 L 16.38 6.29 C 15.88 5.91 15.35 5.59 14.76 5.35 L 14.4 2.81 C 14.36 2.57 14.16 2.4 13.92 2.4 H 10.08 C 9.84 2.4 9.64 2.57 9.6 2.81 L 9.24 5.35 C 8.65 5.59 8.12 5.92 7.62 6.29 L 5.23 5.33 C 5.01 5.25 4.76 5.33 4.64 5.55 L 2.72 8.87 C 2.6 9.08 2.66 9.34 2.84 9.48 L 4.87 11.06 C 4.82 11.36 4.8 11.69 4.8 12 C 4.8 12.31 4.82 12.64 4.87 12.94 L 2.84 14.52 C 2.66 14.66 2.61 14.93 2.72 15.13 L 4.64 18.45 C 4.76 18.67 5.01 18.74 5.23 18.67 L 7.62 17.71 C 8.12 18.09 8.65 18.41 9.24 18.65 L 9.6 21.19 C 9.64 21.43 9.84 21.6 10.08 21.6 H 13.92 C 14.16 21.6 14.36 21.43 14.4 21.19 L 14.76 18.65 C 15.35 18.41 15.88 18.09 16.38 17.71 L 18.77 18.67 C 18.99 18.75 19.24 18.67 19.36 18.45 L 21.28 15.13 C 21.4 14.92 21.34 14.66 21.16 14.52 L 19.14 12.94 Z";
+                        }
+
+                        Rectangle {
+                            width: 6px;
+                            height: 6px;
+                            border-radius: 3px;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            background: gear-ta.pressed ? Theme.surface-pressed : gear-ta.has-hover ? Theme.surface-hover : Theme.card;
+                        }
+
+                        gear-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.speed-menu-open = false;
+                                root.settings-open = true;
+                            }
+                        }
+                    }
+                }
+
+                LoadingBar {
+                    active: root.is-searching;
+                }
+            }
+
+            // Three Smooth Tabs
+            HorizontalLayout {
+                height: 32px;
+                spacing: 6px;
+
+                for tab[idx] in [
+                    (root.lang-en ? "Results (" : "Kết quả (") + root.search-results.length + ")",
+                    (root.lang-en ? "Queue (" : "Hàng đợi (") + root.queue-count + ")",
+                    "Playlist (" + root.playlist-names.length + ")"
+                ]: Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: 8px;
+                    background: root.active-tab == idx ? Theme.card : (t-ta.has-hover ? Theme.tab-hover : transparent);
+
+                    Text {
+                        x: 6px;
+                        width: parent.width - 12px;
+                        height: parent.height;
+                        text: tab;
+                        color: root.active-tab == idx ? Theme.text-primary : Theme.text-muted;
+                        font-size: 12px;
+                        font-weight: root.active-tab == idx ? 700 : 500;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+
+                    Rectangle {
+                        visible: root.active-tab == idx;
+                        y: parent.height - 2px;
+                        x: 12px;
+                        width: parent.width - 24px;
+                        height: 2px;
+                        border-radius: 1px;
+                        background: Theme.accent;
+                    }
+
+                    t-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.active-tab = idx; }
+                    }
+                }
+            }
+
+            // Tab Content Card
+            Rectangle {
+                vertical-stretch: 1;
+                background: Theme.card;
+                border-radius: 8px;
+                border-width: 1px;
+                border-color: Theme.border;
+                clip: true;
+
+                // Tab 0: Search Results
+                if root.active-tab == 0: VerticalLayout {
+                    padding: 10px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        height: 28px;
+                        spacing: 8px;
+
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.lang-en
+                                ? "Double-click to queue • Play button to listen now"
+                                : "Bấm đúp để thêm Queue • nút phát để nghe ngay";
+                            color: Theme.text-subtle;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        if root.selected-search >= 0 && root.selected-search < root.search-results.length: ActionPill {
+                            width: 78px;
+                            height: 26px;
+                            label: root.lang-en ? "Play" : "Phát chọn";
+                            accent: true;
+                            clicked => { root.play-search-item(root.selected-search); }
+                        }
+                    }
+
+                    if root.search-results.length == 0: Rectangle {
+                        vertical-stretch: 1;
+                        Text {
+                            text: root.lang-en ? "No search results yet" : "Chưa có kết quả tìm kiếm";
+                            color: Theme.text-dim;
+                            font-size: 13px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    if root.search-results.length > 0: DarkScrollView {
+                        vertical-stretch: 1;
+                        content-height: root.search-results.length * 52px;
+
+                        for item[i] in root.search-results: Rectangle {
+                            x: 0px;
+                            y: i * 52px;
+                            width: parent.viewport-width;
+                            height: 48px;
+                            border-radius: 8px;
+                            background: (root.selected-search == i)
+                                ? Theme.row-selected
+                                : (row-ta.has-hover || add-btn.has-hover || play-btn.has-hover || spl-btn.has-hover)
+                                    ? Theme.row-hover
+                                    : transparent;
+
+                            row-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.selected-search = i; }
+                                double-clicked => { root.add-search-item(i); }
+                            }
+
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 8px;
+                                spacing: 8px;
+
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    alignment: center;
+                                    spacing: 2px;
+
+                                    Text {
+                                        text: (i + 1) + ". " + item.title;
+                                        color: Theme.text-primary;
+                                        font-size: 12px;
+                                        font-weight: 600;
+                                        overflow: elide;
+                                    }
+
+                                    if item.meta != "": Text {
+                                        text: item.meta;
+                                        color: Theme.text-muted;
+                                        font-size: 10px;
+                                        overflow: elide;
+                                    }
+                                }
+
+                                play-btn := Rectangle {
+                                    width: 28px;
+                                    height: 28px;
+                                    y: 10px;
+                                    border-radius: 14px;
+                                    background: play-ta.pressed ? Theme.accent-pressed : play-ta.has-hover ? Theme.accent : Theme.btn-icon-bg-alt;
+                                    property <bool> has-hover: play-ta.has-hover;
+                                    Path {
+                                        width: 12px;
+                                        height: 12px;
+                                        x: (parent.width - self.width) / 2 + 1px;
+                                        y: (parent.height - self.height) / 2;
+                                        viewbox-width: 24;
+                                        viewbox-height: 24;
+                                        fill: play-ta.has-hover ? Theme.accent-fg : Theme.text-btn;
+                                        commands: "M 8 5 L 19 12 L 8 19 Z";
+                                    }
+                                    play-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => {
+                                            root.selected-search = i;
+                                            root.play-search-item(i);
+                                        }
+                                    }
+                                }
+
+                                add-btn := Rectangle {
+                                    width: 28px;
+                                    height: 28px;
+                                    y: 10px;
+                                    border-radius: 14px;
+                                    background: add-ta.pressed ? Theme.btn-icon-pressed : add-ta.has-hover ? Theme.btn-icon-hover : Theme.btn-icon-bg;
+                                    property <bool> has-hover: add-ta.has-hover;
+                                    Path {
+                                        width: 12px;
+                                        height: 12px;
+                                        x: (parent.width - self.width) / 2;
+                                        y: (parent.height - self.height) / 2;
+                                        viewbox-width: 24;
+                                        viewbox-height: 24;
+                                        fill: Theme.text-btn;
+                                        commands: "M 11 5 H 13 V 11 H 19 V 13 H 13 V 19 H 11 V 13 H 5 V 11 H 11 Z";
+                                    }
+                                    add-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => {
+                                            root.selected-search = i;
+                                            root.add-search-item(i);
+                                        }
+                                    }
+                                }
+
+                                spl-btn := Rectangle {
+                                    width: 34px;
+                                    height: 26px;
+                                    y: 11px;
+                                    border-radius: 6px;
+                                    background: spl-ta.pressed ? Theme.btn-icon-pressed : spl-ta.has-hover ? Theme.accent : Theme.btn-icon-bg;
+                                    property <bool> has-hover: spl-ta.has-hover;
+                                    Text {
+                                        text: "+PL";
+                                        color: spl-ta.has-hover ? Theme.accent-fg : Theme.text-btn;
+                                        font-size: 10px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                    spl-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => {
+                                            root.selected-search = i;
+                                            root.open-pl-picker-search(i);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Tab 1: Queue
+                if root.active-tab == 1: VerticalLayout {
+                    padding: 10px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        height: 28px;
+                        spacing: 8px;
+
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.lang-en
+                                ? "Double-click any track to play now"
+                                : "Bấm đúp vào bài bất kỳ để phát ngay";
+                            color: Theme.text-subtle;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        ActionPill {
+                            width: 92px;
+                            height: 26px;
+                            label: root.lang-en ? "Clear Queue" : "Xóa Queue";
+                            clicked => { root.clear-queue(); }
+                        }
+                    }
+
+                    if root.queue-rows.length == 0: Rectangle {
+                        vertical-stretch: 1;
+                        Text {
+                            text: root.lang-en ? "Queue is empty" : "Hàng đợi đang trống";
+                            color: Theme.text-dim;
+                            font-size: 13px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    if root.queue-rows.length > 0: DarkScrollView {
+                        vertical-stretch: 1;
+                        content-height: root.queue-rows.length * 50px;
+
+                        for row[i] in root.queue-rows: Rectangle {
+                            x: 0px;
+                            y: i * 50px;
+                            width: parent.viewport-width;
+                            height: 46px;
+                            border-radius: 8px;
+                            clip: true;
+
+                            // Group header row
+                            if row.is-group: Rectangle {
+                                width: parent.width;
+                                height: parent.height;
+                                border-radius: 8px;
+                                background: row.active
+                                    ? Theme.row-active
+                                    : (grp-ta.has-hover || grp-rm.has-hover || grp-pl.has-hover)
+                                        ? Theme.row-group-hover
+                                        : Theme.row-group;
+
+                                grp-ta := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.toggle-queue-group(row.group-id); }
+                                }
+
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 8px;
+                                    spacing: 8px;
+
+                                    Rectangle {
+                                        width: 14px;
+                                        height: 46px;
+                                        if !row.expanded: Path {
+                                            width: 10px;
+                                            height: 10px;
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2;
+                                            viewbox-width: 24;
+                                            viewbox-height: 24;
+                                            fill: row.active ? Theme.accent : Theme.text-secondary;
+                                            commands: "M 9 6 L 16 12 L 9 18 Z";
+                                        }
+                                        if row.expanded: Path {
+                                            width: 10px;
+                                            height: 10px;
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2;
+                                            viewbox-width: 24;
+                                            viewbox-height: 24;
+                                            fill: row.active ? Theme.accent : Theme.text-secondary;
+                                            commands: "M 6 9 L 12 16 L 18 9 Z";
+                                        }
+                                    }
+
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        alignment: center;
+                                        spacing: 2px;
+
+                                        Text {
+                                            text: row.title;
+                                            color: row.active ? Theme.accent : Theme.text-primary;
+                                            font-size: 12px;
+                                            font-weight: 700;
+                                            overflow: elide;
+                                        }
+
+                                        if row.meta != "": Text {
+                                            text: row.meta;
+                                            color: Theme.text-muted;
+                                            font-size: 10px;
+                                            overflow: elide;
+                                        }
+                                    }
+
+                                    grp-pl := Rectangle {
+                                        width: 34px;
+                                        height: 26px;
+                                        y: 10px;
+                                        border-radius: 6px;
+                                        background: grp-pl-ta.pressed ? Theme.btn-icon-pressed : grp-pl-ta.has-hover ? Theme.accent : Theme.btn-icon-bg-alt;
+                                        property <bool> has-hover: grp-pl-ta.has-hover;
+                                        Text {
+                                            text: "+PL";
+                                            color: grp-pl-ta.has-hover ? Theme.accent-fg : Theme.text-btn;
+                                            font-size: 10px;
+                                            font-weight: 700;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                        grp-pl-ta := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => { root.open-pl-picker-group(row.group-id); }
+                                        }
+                                    }
+
+                                    grp-rm := Rectangle {
+                                        width: 26px;
+                                        height: 26px;
+                                        y: 10px;
+                                        border-radius: 13px;
+                                        background: grp-rm-ta.pressed ? Theme.danger-pressed : grp-rm-ta.has-hover ? Theme.danger-hover : Theme.btn-icon-bg-alt;
+                                        property <bool> has-hover: grp-rm-ta.has-hover;
+                                        Path {
+                                            width: 10px;
+                                            height: 10px;
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2;
+                                            viewbox-width: 24;
+                                            viewbox-height: 24;
+                                            fill: (grp-rm-ta.has-hover || grp-rm-ta.pressed) ? #FFFFFF : Theme.text-btn;
+                                            commands: "M 6 4.5 L 12 10.5 L 18 4.5 L 19.5 6 L 13.5 12 L 19.5 18 L 18 19.5 L 12 13.5 L 6 19.5 L 4.5 18 L 10.5 12 L 4.5 6 Z";
+                                        }
+                                        grp-rm-ta := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => { root.remove-queue-group(row.group-id); }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Track row (standalone or indented child of an expanded group)
+                            if !row.is-group: Rectangle {
+                                width: parent.width;
+                                height: parent.height;
+                                border-radius: 8px;
+                                background: row.active
+                                    ? Theme.row-active
+                                    : (q-ta.has-hover || q-rm.has-hover || q-pl.has-hover)
+                                        ? Theme.row-hover
+                                        : transparent;
+
+                                if row.indented: Rectangle {
+                                    x: 10px;
+                                    y: 7px;
+                                    width: 2px;
+                                    height: 32px;
+                                    border-radius: 1px;
+                                    background: row.active ? Theme.accent : Theme.row-indent-bar;
+                                }
+
+                                q-ta := TouchArea {
+                                    mouse-cursor: pointer;
+                                    double-clicked => { root.play-queue-item(row.queue-idx); }
+                                }
+
+                                HorizontalLayout {
+                                    padding-left: row.indented ? 22px : 10px;
+                                    padding-right: 8px;
+                                    spacing: 8px;
+
+                                    if row.active: Rectangle {
+                                        width: 14px;
+                                        height: 46px;
+                                        Path {
+                                            width: 11px;
+                                            height: 11px;
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2;
+                                            viewbox-width: 24;
+                                            viewbox-height: 24;
+                                            fill: Theme.accent;
+                                            commands: "M 8 5 L 19 12 L 8 19 Z";
+                                        }
+                                    }
+
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        alignment: center;
+                                        spacing: 2px;
+
+                                        Text {
+                                            text: row.active ? row.title : (row.queue-idx + 1) + ". " + row.title;
+                                            color: row.active ? Theme.accent : Theme.text-primary;
+                                            font-size: 12px;
+                                            font-weight: row.active ? 700 : 600;
+                                            overflow: elide;
+                                        }
+
+                                        if row.meta != "": Text {
+                                            text: row.meta;
+                                            color: Theme.text-muted;
+                                            font-size: 10px;
+                                            overflow: elide;
+                                        }
+                                    }
+
+                                    q-pl := Rectangle {
+                                        width: 34px;
+                                        height: 26px;
+                                        y: 10px;
+                                        border-radius: 6px;
+                                        background: q-pl-ta.pressed ? Theme.btn-icon-pressed : q-pl-ta.has-hover ? Theme.accent : Theme.btn-icon-bg;
+                                        property <bool> has-hover: q-pl-ta.has-hover;
+                                        Text {
+                                            text: "+PL";
+                                            color: q-pl-ta.has-hover ? Theme.accent-fg : Theme.text-btn;
+                                            font-size: 10px;
+                                            font-weight: 700;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                        q-pl-ta := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => { root.open-pl-picker-queue(row.queue-idx); }
+                                        }
+                                    }
+
+                                    q-rm := Rectangle {
+                                        width: 26px;
+                                        height: 26px;
+                                        y: 10px;
+                                        border-radius: 13px;
+                                        background: q-rm-ta.pressed ? Theme.danger-pressed : q-rm-ta.has-hover ? Theme.danger-hover : Theme.btn-icon-bg;
+                                        property <bool> has-hover: q-rm-ta.has-hover;
+                                        Path {
+                                            width: 10px;
+                                            height: 10px;
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2;
+                                            viewbox-width: 24;
+                                            viewbox-height: 24;
+                                            fill: (q-rm-ta.has-hover || q-rm-ta.pressed) ? #FFFFFF : Theme.text-btn;
+                                            commands: "M 6 4.5 L 12 10.5 L 18 4.5 L 19.5 6 L 13.5 12 L 19.5 18 L 18 19.5 L 12 13.5 L 6 19.5 L 4.5 18 L 10.5 12 L 4.5 6 Z";
+                                        }
+                                        q-rm-ta := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => { root.remove-queue-item(row.queue-idx); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Tab 2: Saved Playlists & Import/Export
+                if root.active-tab == 2: VerticalLayout {
+                    padding: 10px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        height: 36px;
+                        spacing: 8px;
+
+                        RoundedInput {
+                            horizontal-stretch: 1;
+                            text <=> root.playlist-name-input;
+                            placeholder: root.lang-en
+                                ? "Playlist name to save Queue..."
+                                : "Tên playlist để lưu Queue...";
+                            accepted(val) => { root.save-playlist(val); }
+                        }
+
+                        ActionPill {
+                            width: 60px;
+                            height: 36px;
+                            label: root.lang-en ? "Save" : "Lưu";
+                            accent: true;
+                            clicked => { root.save-playlist(root.playlist-name-input); }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        height: 28px;
+                        spacing: 8px;
+
+                        ActionPill {
+                            horizontal-stretch: 1;
+                            height: 28px;
+                            label: "Import JSON";
+                            clicked => { root.import-playlist(); }
+                        }
+
+                        ActionPill {
+                            horizontal-stretch: 1;
+                            height: 28px;
+                            label: "Export JSON";
+                            clicked => { root.export-playlist(); }
+                        }
+                    }
+
+                    if root.playlist-names.length == 0: Rectangle {
+                        vertical-stretch: 1;
+                        Text {
+                            text: root.lang-en
+                                ? "No offline playlists saved yet"
+                                : "Chưa có playlist offline nào được lưu";
+                            color: Theme.text-dim;
+                            font-size: 13px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    if root.playlist-names.length > 0: DarkScrollView {
+                        vertical-stretch: 1;
+                        content-height: root.playlist-names.length * 46px;
+
+                        for name[i] in root.playlist-names: Rectangle {
+                            x: 0px;
+                            y: i * 46px;
+                            width: parent.viewport-width;
+                            height: 42px;
+                            border-radius: 8px;
+                            background: (pl-ta.has-hover || load-btn.has-hover || upd-btn.has-hover || del-btn.has-hover) ? Theme.row-hover : transparent;
+
+                            pl-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                double-clicked => { root.load-playlist(name); }
+                            }
+
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 8px;
+                                spacing: 6px;
+
+                                Text {
+                                    horizontal-stretch: 1;
+                                    text: name;
+                                    color: Theme.text-primary;
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+
+                                load-btn := Rectangle {
+                                    width: 44px;
+                                    height: 26px;
+                                    y: 8px;
+                                    border-radius: 6px;
+                                    background: load-ta.pressed ? Theme.accent-pressed : load-ta.has-hover ? Theme.accent : Theme.surface-hover;
+                                    property <bool> has-hover: load-ta.has-hover;
+                                    Text {
+                                        text: root.lang-en ? "Load" : "Nạp";
+                                        color: load-ta.has-hover ? Theme.accent-fg : Theme.text-btn;
+                                        font-size: 11px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                    load-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.load-playlist(name); }
+                                    }
+                                }
+
+                                upd-btn := Rectangle {
+                                    width: 58px;
+                                    height: 26px;
+                                    y: 8px;
+                                    border-radius: 6px;
+                                    background: upd-ta.pressed ? Theme.update-pressed : upd-ta.has-hover ? Theme.update-hover : Theme.surface-hover;
+                                    property <bool> has-hover: upd-ta.has-hover;
+                                    Text {
+                                        text: root.lang-en ? "Update" : "Cập nhật";
+                                        color: (upd-ta.has-hover || upd-ta.pressed) ? #FFFFFF : Theme.text-btn;
+                                        font-size: 11px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                    upd-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.update-playlist(name); }
+                                    }
+                                }
+
+                                del-btn := Rectangle {
+                                    width: 48px;
+                                    height: 26px;
+                                    y: 8px;
+                                    border-radius: 6px;
+                                    background: del-ta.pressed ? Theme.danger-pressed : del-ta.has-hover ? Theme.danger-hover : Theme.surface-hover;
+                                    property <bool> has-hover: del-ta.has-hover;
+                                    Text {
+                                        text: root.lang-en ? "Delete" : "Xóa";
+                                        color: (del-ta.has-hover || del-ta.pressed) ? #FFFFFF : Theme.text-btn;
+                                        font-size: 11px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                    del-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.delete-playlist(name); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Modal Playlist Picker Overlay (+PL)
+    if root.picker-open: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        background: #000000AA;
+
+        TouchArea {
+            clicked => { root.close-pl-picker(); }
+        }
+
+        Rectangle {
+            width: 320px;
+            height: 320px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            background: Theme.card;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: Theme.modal-border;
+            clip: true;
+
+            // Absorb clicks inside the modal card so they never fall through to the backdrop
+            TouchArea {}
+
+            VerticalLayout {
+                padding: 14px;
+                spacing: 10px;
+
+                HorizontalLayout {
+                    height: 28px;
+                    spacing: 8px;
+
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.picker-title;
+                        color: Theme.text-primary;
+                        font-size: 13px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+
+                    Rectangle {
+                        width: 26px;
+                        height: 26px;
+                        y: 1px;
+                        border-radius: 13px;
+                        background: close-ta.pressed ? Theme.danger-pressed : close-ta.has-hover ? Theme.btn-icon-hover : Theme.btn-icon-bg;
+                        Path {
+                            width: 10px;
+                            height: 10px;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            viewbox-width: 24;
+                            viewbox-height: 24;
+                            fill: close-ta.pressed ? #FFFFFF : Theme.text-btn;
+                            commands: "M 6 4.5 L 12 10.5 L 18 4.5 L 19.5 6 L 13.5 12 L 19.5 18 L 18 19.5 L 12 13.5 L 6 19.5 L 4.5 18 L 10.5 12 L 4.5 6 Z";
+                        }
+                        close-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.close-pl-picker(); }
+                        }
+                    }
+                }
+
+                if root.playlist-names.length == 0: Rectangle {
+                    vertical-stretch: 1;
+                    Text {
+                        text: root.lang-en
+                            ? "No playlists yet.\nCreate one in the Playlist tab first."
+                            : "Chưa có playlist nào.\nHãy tạo playlist ở tab Playlist trước.";
+                        color: Theme.text-subtle;
+                        font-size: 12px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                if root.playlist-names.length > 0: DarkScrollView {
+                    vertical-stretch: 1;
+                    content-height: root.playlist-names.length * 42px;
+
+                    for pname[pi] in root.playlist-names: Rectangle {
+                        x: 0px;
+                        y: pi * 42px;
+                        width: parent.viewport-width;
+                        height: 38px;
+                        border-radius: 8px;
+                        background: p-ta.pressed ? Theme.accent-pressed : p-ta.has-hover ? Theme.accent : Theme.surface;
+
+                        Text {
+                            x: 12px;
+                            width: parent.width - 24px;
+                            height: parent.height;
+                            text: pname;
+                            color: p-ta.has-hover ? Theme.accent-fg : Theme.text-primary;
+                            font-size: 12px;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        p-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.confirm-add-to-playlist(pname); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Playback Speed Popover Menu
+    if root.speed-menu-open: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+
+        TouchArea {
+            clicked => { root.speed-menu-open = false; }
+        }
+
+        Rectangle {
+            width: 76px;
+            height: 194px;
+            x: 244px;
+            y: parent.height - self.height - 54px;
+            background: Theme.card;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Theme.modal-border;
+            clip: true;
+
+            TouchArea {}
+
+            VerticalLayout {
+                padding: 4px;
+                spacing: 2px;
+
+                for item in [
+                    { v: 2.0, label: "2.0x" },
+                    { v: 1.75, label: "1.75x" },
+                    { v: 1.5, label: "1.5x" },
+                    { v: 1.25, label: "1.25x" },
+                    { v: 1.0, label: "1.0x" },
+                    { v: 0.75, label: "0.75x" },
+                    { v: 0.5, label: "0.5x" }
+                ]: Rectangle {
+                    height: 25px;
+                    border-radius: 6px;
+                    property <bool> is-current: Math.abs(root.playback-speed - item.v) < 0.01;
+                    background: is-current
+                        ? Theme.surface-active
+                        : (sp-ta.pressed ? Theme.surface-pressed : sp-ta.has-hover ? Theme.surface-hover : transparent);
+
+                    Text {
+                        text: item.label;
+                        color: is-current ? Theme.accent : Theme.text-primary;
+                        font-size: 11px;
+                        font-weight: is-current ? 700 : 500;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    sp-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            root.select-speed(item.v);
+                            root.speed-menu-open = false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Settings Modal Overlay
+    if root.settings-open: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        background: #000000AA;
+
+        TouchArea {
+            clicked => { root.settings-open = false; }
+        }
+
+        Rectangle {
+            width: 300px;
+            height: 200px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            background: Theme.card;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: Theme.modal-border;
+            clip: true;
+
+            TouchArea {}
+
+            VerticalLayout {
+                padding: 16px;
+                spacing: 12px;
+
+                HorizontalLayout {
+                    height: 28px;
+                    spacing: 8px;
+
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.lang-en ? "Settings" : "Cài đặt";
+                        color: Theme.text-primary;
+                        font-size: 14px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+
+                    Rectangle {
+                        width: 26px;
+                        height: 26px;
+                        y: 1px;
+                        border-radius: 13px;
+                        background: st-close-ta.pressed ? Theme.danger-pressed : st-close-ta.has-hover ? Theme.btn-icon-hover : Theme.btn-icon-bg;
+                        Path {
+                            width: 10px;
+                            height: 10px;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            viewbox-width: 24;
+                            viewbox-height: 24;
+                            fill: st-close-ta.pressed ? #FFFFFF : Theme.text-btn;
+                            commands: "M 6 4.5 L 12 10.5 L 18 4.5 L 19.5 6 L 13.5 12 L 19.5 18 L 18 19.5 L 12 13.5 L 6 19.5 L 4.5 18 L 10.5 12 L 4.5 6 Z";
+                        }
+                        st-close-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.settings-open = false; }
+                        }
+                    }
+                }
+
+                // Theme Toggle
+                VerticalLayout {
+                    spacing: 6px;
+
+                    Text {
+                        text: root.lang-en ? "Theme" : "Giao diện";
+                        color: Theme.text-secondary;
+                        font-size: 11px;
+                        font-weight: 600;
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        ActionPill {
+                            horizontal-stretch: 1;
+                            height: 30px;
+                            label: root.lang-en ? "Dark" : "Tối";
+                            active: !root.light-theme;
+                            clicked => { root.set-light-theme(false); }
+                        }
+
+                        ActionPill {
+                            horizontal-stretch: 1;
+                            height: 30px;
+                            label: root.lang-en ? "Light" : "Sáng";
+                            active: root.light-theme;
+                            clicked => { root.set-light-theme(true); }
+                        }
+                    }
+                }
+
+                // Language Toggle
+                VerticalLayout {
+                    spacing: 6px;
+
+                    Text {
+                        text: root.lang-en ? "Language" : "Ngôn ngữ";
+                        color: Theme.text-secondary;
+                        font-size: 11px;
+                        font-weight: 600;
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        ActionPill {
+                            horizontal-stretch: 1;
+                            height: 30px;
+                            label: "Tiếng Việt";
+                            active: !root.lang-en;
+                            clicked => { root.set-lang-en(false); }
+                        }
+
+                        ActionPill {
+                            horizontal-stretch: 1;
+                            height: 30px;
+                            label: "English";
+                            active: root.lang-en;
+                            clicked => { root.set-lang-en(true); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
