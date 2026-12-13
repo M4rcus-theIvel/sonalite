@@ -1,0 +1,78 @@
+name: Release Windows Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Verify tag matches Cargo.toml version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $version = $null
+          $inPackage = $false
+          foreach ($line in Get-Content -LiteralPath Cargo.toml -Encoding UTF8) {
+            if ($line -match '^\s*\[([^\]]+)\]') {
+              $inPackage = ($matches[1].Trim() -eq 'package')
+              continue
+            }
+            if ($inPackage -and $line -match '^\s*version\s*=\s*"([^"]+)"') {
+              $version = $matches[1].Trim()
+              break
+            }
+          }
+          if (-not $version) {
+            throw "Could not parse [package] version from Cargo.toml"
+          }
+          $expectedTag = "v$version"
+          if ($env:GITHUB_REF_NAME -ne $expectedTag) {
+            throw "Tag '$($env:GITHUB_REF_NAME)' does not match Cargo.toml version '$expectedTag'"
+          }
+
+      - name: Run unit tests
+        run: cargo test
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Ensure Inno Setup is installed
+        shell: pwsh
+        run: |
+          $found = (Get-Command iscc -ErrorAction SilentlyContinue) -or
+            (Test-Path 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe') -or
+            (Test-Path 'C:\Program Files\Inno Setup 6\ISCC.exe')
+          if (-not $found) {
+            choco install innosetup -y
+          }
+
+      - name: Build single-file installer
+        shell: pwsh
+        run: .\installer\build-installer.ps1 -SkipBuild
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SonaLite-Windows-Installer
+          path: dist/SonaLite-Setup-*.exe
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/SonaLite-Setup-*.exe
+          generate_release_notes: true

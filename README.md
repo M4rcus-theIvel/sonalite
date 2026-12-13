@@ -29,6 +29,17 @@ Designed for low steady-state memory usage with no console window and no embedde
 
 ---
 
+## Installation (Windows 10/11)
+
+Download the latest single-file installer (`SonaLite-Setup-<version>.exe`) from the [Releases](https://github.com/M4rcus-theIvel/sonalite/releases) page and open it to install:
+
+- Installs per-user into `%LOCALAPPDATA%\Programs\SonaLite` (no administrator prompt required).
+- Creates Start Menu and optional Desktop shortcuts, plus an entry in Windows Installed Apps / Programs and Features for clean uninstallation.
+- Automatically checks and installs `mpv` and `yt-dlp` via `winget` if they are missing (can be unchecked during setup).
+- > **Upgrading note:** If SonaLite is minimized to the system tray, quit it from the tray icon before running a newer installer.
+
+---
+
 ## Prerequisites
 
 ### Platform
@@ -66,6 +77,14 @@ cargo build --release
 ```
 > **Note:** `--smoke-test` opens the GUI window, requires an active internet connection along with `yt-dlp.exe`, `mpv.exe`, and `curl.exe`, verifies Unicode search & JPEG thumbnail loading, and briefly plays a 440 Hz sine test tone through `mpv` to confirm end-of-file auto-advance.
 
+### Building the Single-File Installer
+Requires [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`):
+
+```powershell
+.\installer\build-installer.ps1
+```
+This builds the release binary and outputs `dist\SonaLite-Setup-<version>.exe`. Pass `-SkipBuild` if `target\release\ytmusic-lite.exe` is already built.
+
 ---
 
 ## Usage
@@ -80,7 +99,14 @@ cargo build --release
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── release.yml # Builds and publishes SonaLite-Setup-<version>.exe on v* tags
 ├── assets/          # Application icon and Windows .rc resource script
+├── installer/
+│   ├── build-installer.ps1 # Builds release binary and compiles Inno Setup installer
+│   ├── install-deps.ps1    # Installs mpv & yt-dlp via winget if missing
+│   └── sonalite.iss        # Inno Setup 6 installer script
 ├── src/
 │   ├── extractor.rs # Input classification, yt-dlp runner, Spotify embed parser, JPEG thumbnails
 │   ├── main.rs      # Slint UI bindings, queue/playback state machine, event loop

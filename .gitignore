@@ -1,4 +1,5 @@
 /target/
+/dist/
 /legacy-python/
 /SPEC*.md
 /settings.json
