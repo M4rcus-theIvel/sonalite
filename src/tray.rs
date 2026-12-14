@@ -9,21 +9,23 @@ use std::time::Duration;
 use crate::settings::{is_en, tr};
 
 use windows_sys::Win32::Foundation::{
-    CloseHandle, GetLastError, BOOL, ERROR_ALREADY_EXISTS, HANDLE, HWND, LPARAM, LRESULT, POINT,
-    WPARAM,
+    CloseHandle, GetLastError, BOOL, ERROR_ALREADY_EXISTS, HANDLE, HGLOBAL, HWND, LPARAM, LRESULT,
+    POINT, RECT, WPARAM,
 };
 use windows_sys::Win32::Graphics::Gdi::{
     CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, BITMAPINFO, BITMAPINFOHEADER,
     BI_RGB, DIB_RGB_COLORS,
 };
+use windows_sys::Win32::System::DataExchange::{CloseClipboard, GetClipboardData, OpenClipboard};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::System::Memory::{GlobalLock, GlobalSize, GlobalUnlock};
 use windows_sys::Win32::System::Threading::CreateMutexW;
 use windows_sys::Win32::UI::Controls::Dialogs::{
     GetOpenFileNameW, GetSaveFileNameW, OFN_FILEMUSTEXIST, OFN_NOCHANGEDIR, OFN_OVERWRITEPROMPT,
     OFN_PATHMUSTEXIST, OPENFILENAMEW,
 };
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-    VK_MEDIA_NEXT_TRACK, VK_MEDIA_PLAY_PAUSE, VK_MEDIA_PREV_TRACK, VK_MEDIA_STOP,
+    ReleaseCapture, VK_MEDIA_NEXT_TRACK, VK_MEDIA_PLAY_PAUSE, VK_MEDIA_PREV_TRACK, VK_MEDIA_STOP,
 };
 use windows_sys::Win32::UI::Shell::{
     Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW,
@@ -31,13 +33,18 @@ use windows_sys::Win32::UI::Shell::{
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     AllowSetForegroundWindow, AppendMenuW, CallNextHookEx, CreateIconIndirect, CreatePopupMenu,
     CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyMenu, DestroyWindow, DispatchMessageW,
-    EnumWindows, FindWindowW, GetCursorPos, GetMessageW, GetWindowTextW,
-    GetWindowThreadProcessId, IsIconic, MessageBoxW, PostMessageW, PostQuitMessage, RegisterClassW,
-    SetForegroundWindow, SetWindowsHookExW, ShowWindow, TrackPopupMenu, TranslateMessage,
-    UnhookWindowsHookEx, HHOOK, HICON, ICONINFO, KBDLLHOOKSTRUCT, MB_ICONERROR, MB_OK, MF_STRING,
-    MSG, SW_RESTORE, TPM_BOTTOMALIGN, TPM_LEFTALIGN, TPM_RIGHTBUTTON, WH_KEYBOARD_LL, WM_APP,
-    WM_CLOSE, WM_COMMAND, WM_DESTROY, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDBLCLK, WM_LBUTTONUP,
-    WM_NULL, WM_RBUTTONUP, WM_SYSKEYDOWN, WM_SYSKEYUP, WNDCLASSW, WS_POPUP,
+    EnumWindows, FindWindowW, GetCursorPos, GetMessageW, GetWindowLongW, GetWindowRect,
+    GetWindowTextW, GetWindowThreadProcessId, IsIconic, MessageBoxW, PostMessageW, PostQuitMessage,
+    RegisterClassW, SendMessageW, SetForegroundWindow, SetWindowLongW, SetWindowPos,
+    SetWindowsHookExW, ShowWindow, SystemParametersInfoW, TrackPopupMenu, TranslateMessage,
+    UnhookWindowsHookEx, GWL_STYLE, HHOOK, HICON, HTCAPTION, HWND_NOTOPMOST, HWND_TOPMOST,
+    ICONINFO, KBDLLHOOKSTRUCT, MB_ICONERROR, MB_OK, MF_CHECKED, MF_SEPARATOR, MF_STRING,
+    MF_UNCHECKED, MSG, SPI_GETWORKAREA, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+    SWP_NOZORDER, SW_RESTORE, TPM_BOTTOMALIGN, TPM_LEFTALIGN, TPM_RETURNCMD, TPM_RIGHTALIGN,
+    TPM_RIGHTBUTTON, WH_KEYBOARD_LL, WM_APP, WM_CLOSE, WM_COMMAND, WM_DESTROY, WM_KEYDOWN,
+    WM_KEYUP, WM_LBUTTONDBLCLK, WM_LBUTTONUP, WM_NCLBUTTONDOWN, WM_NULL, WM_RBUTTONUP,
+    WM_SYSKEYDOWN, WM_SYSKEYUP, WNDCLASSW, WS_CAPTION, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_POPUP,
+    WS_SYSMENU, WS_THICKFRAME,
 };
 
 const TRAY_UID: u32 = 1;
@@ -69,6 +76,16 @@ pub enum TrayAction {
 
 static HELPER_HWND: AtomicIsize = AtomicIsize::new(0);
 static HAS_QUEUE: AtomicBool = AtomicBool::new(false);
+static SMTC_ACTIVE: AtomicBool = AtomicBool::new(false);
+
+pub fn set_smtc_active(active: bool) {
+    SMTC_ACTIVE.store(active, Ordering::Relaxed);
+}
+
+#[cfg(test)]
+pub fn is_smtc_active() -> bool {
+    SMTC_ACTIVE.load(Ordering::Relaxed)
+}
 
 struct HelperState {
     cb: Arc<dyn Fn(TrayAction) + Send + Sync>,
@@ -92,15 +109,10 @@ pub fn show_fatal_error(msg: &str) {
     }
 }
 
-pub fn open_json_dialog() -> Option<PathBuf> {
-    let filter_str = if is_en() {
-        "Playlist JSON (*.json)\0*.json\0All Files (*.*)\0*.*\0\0"
-    } else {
-        "Playlist JSON (*.json)\0*.json\0Tất cả tệp (*.*)\0*.*\0\0"
-    };
+fn open_file_dialog(filter_str: &str, def_ext: &str, title: &str) -> Option<PathBuf> {
     let filter: Vec<u16> = filter_str.encode_utf16().collect();
-    let def_ext = to_wide("json");
-    let title = to_wide(tr("Nhập Playlist JSON", "Import Playlist JSON"));
+    let def_ext = to_wide(def_ext);
+    let title = to_wide(title);
     let mut file_buf = [0u16; 1024];
 
     unsafe {
@@ -120,6 +132,32 @@ pub fn open_json_dialog() -> Option<PathBuf> {
         }
     }
     None
+}
+
+pub fn open_json_dialog() -> Option<PathBuf> {
+    let filter_str = if is_en() {
+        "Playlist JSON (*.json)\0*.json\0All Files (*.*)\0*.*\0\0"
+    } else {
+        "Playlist JSON (*.json)\0*.json\0Tất cả tệp (*.*)\0*.*\0\0"
+    };
+    open_file_dialog(
+        filter_str,
+        "json",
+        tr("Nhập Playlist JSON", "Import Playlist JSON"),
+    )
+}
+
+pub fn open_cookies_dialog() -> Option<PathBuf> {
+    let filter_str = if is_en() {
+        "Cookies TXT (*.txt)\0*.txt\0All Files (*.*)\0*.*\0\0"
+    } else {
+        "Cookies TXT (*.txt)\0*.txt\0Tất cả tệp (*.*)\0*.*\0\0"
+    };
+    open_file_dialog(
+        filter_str,
+        "txt",
+        tr("Chọn file cookies.txt", "Select cookies.txt"),
+    )
 }
 
 pub fn save_json_dialog() -> Option<PathBuf> {
@@ -203,7 +241,7 @@ unsafe fn create_tray_icon() -> HICON {
 }
 
 unsafe extern "system" fn ll_keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
-    if code >= 0 && lparam != 0 {
+    if !SMTC_ACTIVE.load(Ordering::Relaxed) && code >= 0 && lparam != 0 {
         let msg = wparam as u32;
         let is_down = msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN;
         let is_up = msg == WM_KEYUP || msg == WM_SYSKEYUP;
@@ -553,7 +591,15 @@ unsafe extern "system" fn enum_app_window_proc(hwnd: HWND, lparam: LPARAM) -> BO
     1
 }
 
-pub fn focus_app_window(expected_title: &str) {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WindowRect {
+    pub x: i32,
+    pub y: i32,
+    pub w: i32,
+    pub h: i32,
+}
+
+pub fn find_app_hwnd(expected_title: &str) -> isize {
     let mut search = EnumWindowSearch {
         pid: std::process::id(),
         helper_hwnd: HELPER_HWND.load(Ordering::Relaxed),
@@ -565,12 +611,291 @@ pub fn focus_app_window(expected_title: &str) {
             Some(enum_app_window_proc),
             (&mut search as *mut EnumWindowSearch<'_>) as LPARAM,
         );
-        if !search.found.is_null() {
-            if IsIconic(search.found) != 0 {
-                ShowWindow(search.found, SW_RESTORE);
-            }
-            SetForegroundWindow(search.found);
+    }
+    search.found as isize
+}
+
+pub fn get_window_rect(hwnd: isize) -> Option<WindowRect> {
+    if hwnd == 0 {
+        return None;
+    }
+    let mut rect: RECT = unsafe { std::mem::zeroed() };
+    let ok = unsafe { GetWindowRect(hwnd as HWND, &mut rect) };
+    if ok == 0 {
+        return None;
+    }
+    let w = rect.right - rect.left;
+    let h = rect.bottom - rect.top;
+    if w <= 0 || h <= 0 {
+        return None;
+    }
+    Some(WindowRect {
+        x: rect.left,
+        y: rect.top,
+        w,
+        h,
+    })
+}
+
+pub fn set_window_topmost_and_rect(hwnd: isize, topmost: bool, rect: Option<WindowRect>) {
+    if hwnd == 0 {
+        return;
+    }
+    let insert_after = if topmost { HWND_TOPMOST } else { HWND_NOTOPMOST };
+    unsafe {
+        if let Some(r) = rect {
+            SetWindowPos(
+                hwnd as HWND,
+                insert_after,
+                r.x,
+                r.y,
+                r.w,
+                r.h,
+                SWP_NOACTIVATE,
+            );
+        } else {
+            SetWindowPos(
+                hwnd as HWND,
+                insert_after,
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+            );
         }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MiniMenuAction {
+    Expand,
+    ToggleOnTop,
+    HideToTray,
+    Quit,
+}
+
+const MINI_CHROME_MASK: i32 =
+    (WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU) as i32;
+
+pub fn set_window_frameless(hwnd: isize, frameless: bool, saved_style: &mut Option<i32>) {
+    if hwnd == 0 {
+        return;
+    }
+    unsafe {
+        let cur = GetWindowLongW(hwnd as HWND, GWL_STYLE);
+        let target_style = if frameless {
+            if saved_style.is_none() {
+                *saved_style = Some(cur);
+            }
+            cur & !MINI_CHROME_MASK
+        } else {
+            let Some(saved) = saved_style.take() else {
+                return;
+            };
+            (cur & !MINI_CHROME_MASK) | (saved & MINI_CHROME_MASK)
+        };
+        SetWindowLongW(hwnd as HWND, GWL_STYLE, target_style);
+        SetWindowPos(
+            hwnd as HWND,
+            std::ptr::null_mut(),
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+        );
+    }
+}
+
+pub fn mini_bottom_right_rect_in_work_area(
+    left: i32,
+    top: i32,
+    right: i32,
+    bottom: i32,
+    phys_w: i32,
+    phys_h: i32,
+    margin: i32,
+) -> Option<WindowRect> {
+    if phys_w <= 0 || phys_h <= 0 || right <= left || bottom <= top {
+        return None;
+    }
+    let m = margin.max(0);
+    Some(WindowRect {
+        x: (right - phys_w - m).max(left),
+        y: (bottom - phys_h - m).max(top),
+        w: phys_w,
+        h: phys_h,
+    })
+}
+
+pub fn compute_mini_bottom_right_rect(phys_w: i32, phys_h: i32, margin: i32) -> Option<WindowRect> {
+    let mut work: RECT = unsafe { std::mem::zeroed() };
+    let ok = unsafe {
+        SystemParametersInfoW(
+            SPI_GETWORKAREA,
+            0,
+            (&mut work as *mut RECT) as *mut c_void,
+            0,
+        )
+    };
+    if ok == 0 {
+        return None;
+    }
+    mini_bottom_right_rect_in_work_area(
+        work.left,
+        work.top,
+        work.right,
+        work.bottom,
+        phys_w,
+        phys_h,
+        margin,
+    )
+}
+
+pub fn start_window_drag(hwnd: isize) {
+    if hwnd == 0 {
+        return;
+    }
+    unsafe {
+        ReleaseCapture();
+        SendMessageW(hwnd as HWND, WM_NCLBUTTONDOWN, HTCAPTION as WPARAM, 0);
+        PostMessageW(hwnd as HWND, WM_LBUTTONUP, 0, 0);
+    }
+}
+
+pub fn show_mini_popup_menu(hwnd: isize, always_on_top: bool) -> Option<MiniMenuAction> {
+    if hwnd == 0 {
+        return None;
+    }
+    unsafe {
+        let menu = CreatePopupMenu();
+        if menu.is_null() {
+            return None;
+        }
+        const ID_MINI_EXPAND: usize = 1;
+        const ID_MINI_ONTOP: usize = 2;
+        const ID_MINI_HIDE: usize = 3;
+        const ID_MINI_QUIT: usize = 4;
+
+        AppendMenuW(
+            menu,
+            MF_STRING,
+            ID_MINI_EXPAND,
+            to_wide(tr("Mở rộng (Ctrl+M)", "Expand (Ctrl+M)")).as_ptr(),
+        );
+        let ontop_flags = MF_STRING | if always_on_top { MF_CHECKED } else { MF_UNCHECKED };
+        AppendMenuW(
+            menu,
+            ontop_flags,
+            ID_MINI_ONTOP,
+            to_wide(tr("Ghim luôn nổi", "Always on Top")).as_ptr(),
+        );
+        AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
+        AppendMenuW(
+            menu,
+            MF_STRING,
+            ID_MINI_HIDE,
+            to_wide(tr("Ẩn xuống Tray", "Hide to Tray")).as_ptr(),
+        );
+        AppendMenuW(
+            menu,
+            MF_STRING,
+            ID_MINI_QUIT,
+            to_wide(tr("Thoát", "Quit")).as_ptr(),
+        );
+
+        let (anchor_x, anchor_y) = if let Some(r) = get_window_rect(hwnd) {
+            (r.x + r.w, r.y)
+        } else {
+            let mut pt: POINT = std::mem::zeroed();
+            GetCursorPos(&mut pt);
+            (pt.x, pt.y)
+        };
+
+        SetForegroundWindow(hwnd as HWND);
+        let cmd = TrackPopupMenu(
+            menu,
+            TPM_RETURNCMD | TPM_RIGHTALIGN | TPM_BOTTOMALIGN | TPM_RIGHTBUTTON,
+            anchor_x,
+            anchor_y,
+            0,
+            hwnd as HWND,
+            std::ptr::null(),
+        );
+        PostMessageW(hwnd as HWND, WM_NULL, 0, 0);
+        DestroyMenu(menu);
+
+        match cmd as usize {
+            ID_MINI_EXPAND => Some(MiniMenuAction::Expand),
+            ID_MINI_ONTOP => Some(MiniMenuAction::ToggleOnTop),
+            ID_MINI_HIDE => Some(MiniMenuAction::HideToTray),
+            ID_MINI_QUIT => Some(MiniMenuAction::Quit),
+            _ => None,
+        }
+    }
+}
+
+pub fn focus_app_window(expected_title: &str) {
+    let hwnd = find_app_hwnd(expected_title) as HWND;
+    if !hwnd.is_null() {
+        unsafe {
+            if IsIconic(hwnd) != 0 {
+                ShowWindow(hwnd, SW_RESTORE);
+            }
+            SetForegroundWindow(hwnd);
+        }
+    }
+}
+
+/// Reads UTF-16 text from the Windows clipboard safely (bounded at 4096 code units).
+pub fn read_clipboard_text() -> Option<String> {
+    const CF_UNICODETEXT: u32 = 13;
+    const MAX_CLIPBOARD_U16: usize = 4096;
+
+    struct ClipboardGuard;
+    impl Drop for ClipboardGuard {
+        fn drop(&mut self) {
+            unsafe {
+                CloseClipboard();
+            }
+        }
+    }
+
+    struct GlobalLockGuard(HGLOBAL);
+    impl Drop for GlobalLockGuard {
+        fn drop(&mut self) {
+            unsafe {
+                GlobalUnlock(self.0);
+            }
+        }
+    }
+
+    unsafe {
+        if OpenClipboard(std::ptr::null_mut()) == 0 {
+            return None;
+        }
+        let _clip_guard = ClipboardGuard;
+
+        let handle = GetClipboardData(CF_UNICODETEXT) as HGLOBAL;
+        if handle.is_null() {
+            return None;
+        }
+        let byte_size = GlobalSize(handle);
+        let max_units = (byte_size / 2).min(MAX_CLIPBOARD_U16);
+        if max_units == 0 {
+            return None;
+        }
+
+        let ptr = GlobalLock(handle) as *const u16;
+        if ptr.is_null() {
+            return None;
+        }
+        let _lock_guard = GlobalLockGuard(handle);
+
+        let slice = std::slice::from_raw_parts(ptr, max_units);
+        let len = slice.iter().position(|&c| c == 0).unwrap_or(slice.len());
+        Some(String::from_utf16_lossy(&slice[..len]))
     }
 }
 
@@ -586,5 +911,40 @@ mod tests {
         assert!(acquire_single_instance(&name).is_none());
         drop(first);
         assert!(acquire_single_instance(&name).is_some());
+    }
+
+    #[test]
+    fn test_smtc_active_flag_and_zero_hwnd_rect() {
+        let prev = is_smtc_active();
+        set_smtc_active(true);
+        assert!(is_smtc_active());
+        set_smtc_active(false);
+        assert!(!is_smtc_active());
+        set_smtc_active(prev);
+        assert_eq!(get_window_rect(0), None);
+    }
+
+    #[test]
+    fn test_mini_bottom_right_rect_in_work_area() {
+        assert_eq!(
+            mini_bottom_right_rect_in_work_area(0, 0, 1920, 1032, 360, 74, 12),
+            Some(WindowRect {
+                x: 1548,
+                y: 946,
+                w: 360,
+                h: 74,
+            })
+        );
+        // Tiny screen clamps cleanly to work area top-left
+        assert_eq!(
+            mini_bottom_right_rect_in_work_area(10, 20, 200, 100, 360, 74, 12),
+            Some(WindowRect {
+                x: 10,
+                y: 20,
+                w: 360,
+                h: 74,
+            })
+        );
+        assert_eq!(mini_bottom_right_rect_in_work_area(0, 0, 1920, 1032, 0, 74, 12), None);
     }
 }

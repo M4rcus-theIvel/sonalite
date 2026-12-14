@@ -1,0 +1,14 @@
+{
+  "0": "Win32 FFI & System Tray",
+  "3": "AppBackend Event & Playback",
+  "5": "Offline Playlist JSON Parser",
+  "6": "GitHub Release CI Workflow",
+  "9": "Global Keyboard Hook & Window",
+  "10": "Tray Action Events",
+  "11": "Tray Lifecycle Handle",
+  "13": "Single Instance Mutex Guard",
+  "14": "Inno Setup & Winget Scripts",
+  "15": "Helper Window Handle",
+  "16": "SonaLite Crate Package",
+  "17": "App Settings Struct"
+}

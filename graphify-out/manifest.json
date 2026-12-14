@@ -1,0 +1,164 @@
+{
+  ".github/workflows/release.yml": {
+    "mtime": 1797180024.2434807,
+    "seen": 1797237821.8352253,
+    "ast_hash": "c75a14f41c0045795fa4603fc967d18d",
+    "semantic_hash": "c75a14f41c0045795fa4603fc967d18d"
+  },
+  "Cargo.toml": {
+    "mtime": 1797274297.9724998,
+    "seen": 1797274735.2550538,
+    "ast_hash": "0a98739becd76bead5dfbe9e9f33d120",
+    "semantic_hash": ""
+  },
+  "build.rs": {
+    "mtime": 1797180856.7378488,
+    "seen": 1797237821.835237,
+    "ast_hash": "18313a7707660574a86aabeae6ed1b13",
+    "semantic_hash": "18313a7707660574a86aabeae6ed1b13"
+  },
+  "installer/build-installer.ps1": {
+    "mtime": 1797180863.9828837,
+    "seen": 1797237821.8352394,
+    "ast_hash": "686d35a0d88af9e687191c11816a5904",
+    "semantic_hash": "686d35a0d88af9e687191c11816a5904"
+  },
+  "installer/install-deps.ps1": {
+    "mtime": 1797180023.95723,
+    "seen": 1797237821.8352413,
+    "ast_hash": "d979452fc286dcc74406602531b6ffa0",
+    "semantic_hash": "d979452fc286dcc74406602531b6ffa0"
+  },
+  "src/extractor.rs": {
+    "mtime": 1797277588.0501406,
+    "seen": 1797277730.4835095,
+    "ast_hash": "7dad7cb89494e8a3f65d2bde0adcc498",
+    "semantic_hash": ""
+  },
+  "src/main.rs": {
+    "mtime": 1797277588.1057217,
+    "seen": 1797277730.4835155,
+    "ast_hash": "5f81b8a5c0bfe9e8567a73599946c2de",
+    "semantic_hash": ""
+  },
+  "src/player.rs": {
+    "mtime": 1797275612.5152493,
+    "seen": 1797275803.9083588,
+    "ast_hash": "6703dc5de5e2e7b9ada3f57c3d55e3aa",
+    "semantic_hash": ""
+  },
+  "src/playlist.rs": {
+    "mtime": 1797180857.2806337,
+    "seen": 1797237821.8352482,
+    "ast_hash": "23b653c530540a1b2f454570993fd830",
+    "semantic_hash": "23b653c530540a1b2f454570993fd830"
+  },
+  "src/settings.rs": {
+    "mtime": 1797274315.237553,
+    "seen": 1797274735.2550747,
+    "ast_hash": "a5da26b3fb35d4df48abbc8d0dbc0076",
+    "semantic_hash": ""
+  },
+  "src/tray.rs": {
+    "mtime": 1797275612.4370453,
+    "seen": 1797275803.9083645,
+    "ast_hash": "685977ed5d44ef8d05628435ced21a07",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797180867.489765,
+    "seen": 1797237821.835254,
+    "ast_hash": "14534d234358bbfe77ea6b926b413d94",
+    "semantic_hash": "14534d234358bbfe77ea6b926b413d94"
+  },
+  "CSE203_Final_Exam_01.md": {
+    "mtime": 1797234558.4384089,
+    "seen": 1797267656.639106,
+    "ast_hash": "a1fd006ccbb0b50fedbe2239f8387d99",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-ui-shell-themes.md": {
+    "mtime": 1797267364.8475685,
+    "seen": 1797267656.6391134,
+    "ast_hash": "0ceae9a61926525b0267c072e8678a8d",
+    "semantic_hash": ""
+  },
+  "spec/capability-map.md": {
+    "mtime": 1797266665.3391714,
+    "seen": 1797267656.639117,
+    "ast_hash": "e609a37464087e531491c803ddfcd13d",
+    "semantic_hash": ""
+  },
+  "tasks/plan.md": {
+    "mtime": 1797267364.8665335,
+    "seen": 1797267656.6391203,
+    "ast_hash": "0261ff7a210e962ffda30482b521154c",
+    "semantic_hash": ""
+  },
+  "tasks/todo.md": {
+    "mtime": 1797267642.148793,
+    "seen": 1797267656.6391237,
+    "ast_hash": "2faaeee162ac18b855badcfd13e0ef7f",
+    "semantic_hash": ""
+  },
+  "CSE203_Final_Exam_01.pdf": {
+    "mtime": 1797235570.7593472,
+    "seen": 1797267656.6391265,
+    "ast_hash": "25b7e5238bef93281877ca6f0f8bff73",
+    "semantic_hash": ""
+  },
+  "assets/icon_64.png": {
+    "mtime": 1797073168.152209,
+    "seen": 1797267656.6391304,
+    "ast_hash": "a7cc8991661254d45ab1e2e16ab227ee",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-audio-dsp-controls.md": {
+    "mtime": 1797271370.0673828,
+    "seen": 1797271605.2505848,
+    "ast_hash": "1c3b1710e10241f6399516c47e1de2a4",
+    "semantic_hash": ""
+  },
+  "src/history.rs": {
+    "mtime": 1797272341.2783673,
+    "seen": 1797272477.3630202,
+    "ast_hash": "3bb5851f788e4d8ea2b05a33487060c8",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-history-resume.md": {
+    "mtime": 1797272341.1343415,
+    "seen": 1797272477.363035,
+    "ast_hash": "14da392ceb77f75fa56b48c2efeacdbd",
+    "semantic_hash": ""
+  },
+  "src/lyrics.rs": {
+    "mtime": 1797273333.417192,
+    "seen": 1797273444.6399078,
+    "ast_hash": "1a63b4302f1aaa22e5e661634585132f",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-synced-lyrics.md": {
+    "mtime": 1797273178.1877377,
+    "seen": 1797273444.6399243,
+    "ast_hash": "73dd6e765a7fd44301745ec5d5fc9dc5",
+    "semantic_hash": ""
+  },
+  "src/discord.rs": {
+    "mtime": 1797274494.9421577,
+    "seen": 1797274735.2550633,
+    "ast_hash": "03ec51d40fa1bb0452e515d00f1d6600",
+    "semantic_hash": ""
+  },
+  "src/smtc.rs": {
+    "mtime": 1797274334.1903386,
+    "seen": 1797274735.2550764,
+    "ast_hash": "3894eb4ca6e4614c735d2bbfef8d4e51",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-windows-integration.md": {
+    "mtime": 1797274297.953771,
+    "seen": 1797274735.255089,
+    "ast_hash": "ded3de021f13f04e2ee90937821cfbe7",
+    "semantic_hash": ""
+  }
+}

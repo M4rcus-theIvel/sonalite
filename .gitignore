@@ -3,6 +3,8 @@
 /legacy-python/
 /SPEC*.md
 /settings.json
+/history.json
+/session.json
 /playlists/
 cookies.txt
 *.exe

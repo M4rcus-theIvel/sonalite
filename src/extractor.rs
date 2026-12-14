@@ -6,7 +6,7 @@ use std::process::{Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use crate::settings::tr;
+use crate::settings::{cookie_browser, tr, CookieBrowser};
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const DEFAULT_TIMEOUT_SECS: u64 = 25;
@@ -116,6 +116,31 @@ fn url_host(url: &str) -> Option<&str> {
 fn is_soundcloud_host(host: &str) -> bool {
     host.eq_ignore_ascii_case("soundcloud.com")
         || host.to_ascii_lowercase().ends_with(".soundcloud.com")
+}
+
+fn is_youtube_host(host: &str) -> bool {
+    let h = host.to_ascii_lowercase();
+    matches!(
+        h.as_str(),
+        "youtube.com" | "www.youtube.com" | "m.youtube.com" | "music.youtube.com" | "youtu.be"
+    )
+}
+
+/// Checks whether `raw` is a single-line, bounded, safe YouTube, SoundCloud, or Spotify media URL.
+pub fn is_supported_media_url(raw: &str) -> bool {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed.len() > 2048 || trimmed.contains(['\n', '\r']) {
+        return false;
+    }
+    if !is_safe_url(trimmed, false) {
+        return false;
+    }
+    if let Some(sp) = parse_spotify_url(trimmed) {
+        return sp.is_ok();
+    }
+    url_host(trimmed)
+        .map(|h| is_youtube_host(h) || is_soundcloud_host(h))
+        .unwrap_or(false)
 }
 
 fn is_safe_url(url: &str, https_only: bool) -> bool {
@@ -305,7 +330,10 @@ pub fn find_ytdlp() -> Result<PathBuf, String> {
     find_ytdlp_in(exe_dir.as_deref(), path_env.as_deref(), local_appdata.as_deref())
 }
 
-pub fn cookies_args(dirs: &[PathBuf]) -> Vec<String> {
+pub fn cookies_args_for(dirs: &[PathBuf], browser: CookieBrowser) -> Vec<String> {
+    if let Some(b) = browser.ytdlp_arg() {
+        return vec!["--cookies-from-browser".to_string(), b.to_string()];
+    }
     for dir in dirs {
         let cand = dir.join("cookies.txt");
         if cand.is_file() {
@@ -313,6 +341,44 @@ pub fn cookies_args(dirs: &[PathBuf]) -> Vec<String> {
         }
     }
     Vec::new()
+}
+
+#[cfg(test)]
+pub fn cookies_args(dirs: &[PathBuf]) -> Vec<String> {
+    cookies_args_for(dirs, CookieBrowser::None)
+}
+
+pub fn format_ytdlp_error(stderr: &str, stdout: &str) -> String {
+    let lower = format!("{stderr}\n{stdout}").to_ascii_lowercase();
+    if lower.contains("sign in to confirm") {
+        return tr(
+            "YouTube cần đăng nhập: mở Cài đặt → chọn cookies",
+            "YouTube sign-in required: open Settings → cookies",
+        )
+        .to_string();
+    }
+    if lower.contains("dpapi") || lower.contains("cookie database") {
+        return tr(
+            "Trình duyệt đang khóa cookie: đóng trình duyệt hoặc dùng cookies.txt",
+            "Browser locked cookies: close browser or import cookies.txt",
+        )
+        .to_string();
+    }
+    if lower.contains("could not find") && lower.contains("cookie") {
+        return tr(
+            "Không tìm thấy hồ sơ trình duyệt: chọn trình duyệt khác hoặc cookies.txt",
+            "Browser profile not found: pick another browser or cookies.txt",
+        )
+        .to_string();
+    }
+    stderr
+        .lines()
+        .chain(stdout.lines())
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .last()
+        .unwrap_or_else(|| tr("Lỗi yt-dlp không xác định", "Unknown yt-dlp error"))
+        .to_string()
 }
 
 fn default_cookies_dirs() -> Vec<PathBuf> {
@@ -331,8 +397,20 @@ fn default_cookies_dirs() -> Vec<PathBuf> {
 }
 
 fn run_ytdlp(args: &[&str], timeout_secs: u64) -> Result<String, String> {
+    run_ytdlp_with_cookies(args, timeout_secs, true)
+}
+
+fn run_ytdlp_with_cookies(
+    args: &[&str],
+    timeout_secs: u64,
+    use_cookies: bool,
+) -> Result<String, String> {
     let bin = find_ytdlp()?;
-    let cookie_flags = cookies_args(&default_cookies_dirs());
+    let cookie_flags = if use_cookies {
+        cookies_args_for(&default_cookies_dirs(), cookie_browser())
+    } else {
+        Vec::new()
+    };
 
     let mut cmd = Command::new(bin);
     cmd.arg("--no-warnings")
@@ -397,15 +475,7 @@ fn run_ytdlp(args: &[&str], timeout_secs: u64) -> Result<String, String> {
     let stderr = String::from_utf8_lossy(&err_bytes).into_owned();
 
     if !status.success() {
-        let msg = stderr
-            .lines()
-            .chain(stdout.lines())
-            .map(str::trim)
-            .filter(|l| !l.is_empty())
-            .last()
-            .unwrap_or_else(|| tr("Lỗi yt-dlp không xác định", "Unknown yt-dlp error"))
-            .to_string();
-        return Err(msg);
+        return Err(format_ytdlp_error(&stderr, &stdout));
     }
 
     Ok(stdout)
@@ -808,7 +878,7 @@ pub fn parse_spotify_embed_html(html: &str) -> Result<(Option<String>, Vec<Track
     ))
 }
 
-fn fetch_url_bytes(
+pub(crate) fn fetch_url_bytes(
     url: &str,
     max_bytes: usize,
     timeout_secs: u64,
@@ -1061,22 +1131,43 @@ pub fn parse_audio_and_thumb_output(stdout: &str) -> Result<(String, Option<Stri
     Ok((url.to_string(), thumb))
 }
 
-fn run_ytdlp_audio_url(target: &str) -> Result<(String, Option<String>), String> {
-    let stdout = run_ytdlp(
-        &[
-            "--no-playlist",
-            "-f",
-            "bestaudio/best",
-            "--print",
-            "%(thumbnail)j",
-            "--print",
-            "urls",
-            "--",
-            target,
-        ],
-        DEFAULT_TIMEOUT_SECS,
-    )?;
+const AUDIO_FORMAT_SELECTOR: &str =
+    "bestaudio[protocol^=https][protocol!=m3u8_native][protocol!=m3u8]/bestaudio[protocol!=m3u8_native][protocol!=m3u8]/bestaudio/best";
+
+fn run_ytdlp_audio_url_with(
+    target: &str,
+    extra_args: &[&str],
+    use_cookies: bool,
+) -> Result<(String, Option<String>), String> {
+    let mut args = Vec::with_capacity(extra_args.len() + 9);
+    args.push("--no-playlist");
+    args.extend_from_slice(extra_args);
+    args.extend_from_slice(&[
+        "-f",
+        AUDIO_FORMAT_SELECTOR,
+        "--print",
+        "%(thumbnail)j",
+        "--print",
+        "urls",
+        "--",
+        target,
+    ]);
+    let stdout = run_ytdlp_with_cookies(&args, DEFAULT_TIMEOUT_SECS, use_cookies)?;
     parse_audio_and_thumb_output(&stdout)
+}
+
+fn run_ytdlp_audio_url(target: &str) -> Result<(String, Option<String>), String> {
+    run_ytdlp_audio_url_with(target, &[], true)
+}
+
+pub fn is_youtube_track_id(track_id: &str) -> bool {
+    if track_id.starts_with("sp:") {
+        return false;
+    }
+    if track_id.starts_with("https://") || track_id.starts_with("http://") {
+        return is_safe_url(track_id, false) && url_host(track_id).is_some_and(is_youtube_host);
+    }
+    is_valid_video_id(track_id)
 }
 
 pub fn extract_audio_url(track_id: &str) -> Result<(String, Option<String>), String> {
@@ -1102,6 +1193,19 @@ pub fn extract_audio_url(track_id: &str) -> Result<(String, Option<String>), Str
 
     let watch_url = format!("https://www.youtube.com/watch?v={track_id}");
     run_ytdlp_audio_url(&watch_url)
+}
+
+pub fn extract_audio_url_youtube_fallback(track_id: &str) -> Result<(String, Option<String>), String> {
+    let extra = ["--extractor-args", "youtube:player_client=tv_simply"];
+    if track_id.starts_with("https://") || track_id.starts_with("http://") {
+        if !is_safe_url(track_id, false) {
+            return Err(tr("URL âm thanh không hợp lệ.", "Invalid audio URL.").to_string());
+        }
+        return run_ytdlp_audio_url_with(track_id, &extra, false);
+    }
+
+    let watch_url = format!("https://www.youtube.com/watch?v={track_id}");
+    run_ytdlp_audio_url_with(&watch_url, &extra, false)
 }
 
 pub fn is_valid_video_id(id: &str) -> bool {
@@ -1397,7 +1501,43 @@ mod tests {
         fs::write(&fake_bin, b"").unwrap();
         assert_eq!(find_ytdlp_in(Some(&base), None, None).unwrap(), fake_bin);
 
+        // Explicit browser overrides cookies.txt; None uses cookies.txt
+        assert_eq!(
+            cookies_args_for(&[base.clone()], CookieBrowser::Firefox),
+            vec!["--cookies-from-browser".to_string(), "firefox".to_string()]
+        );
+        assert_eq!(
+            cookies_args_for(&[base.clone()], CookieBrowser::None),
+            vec!["--cookies".to_string(), cookie_file.to_string_lossy().into_owned()]
+        );
+        let empty_dir = base.join("empty");
+        fs::create_dir_all(&empty_dir).unwrap();
+        assert!(cookies_args_for(&[empty_dir], CookieBrowser::None).is_empty());
+
         let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn test_format_ytdlp_error_hints() {
+        let bot = format_ytdlp_error(
+            "ERROR: [youtube] BI9HQCzpDgQ: Sign in to confirm you're not a bot.\nextra detail line",
+            "",
+        );
+        assert!(bot.contains("Cài đặt") || bot.contains("Settings"));
+
+        let dpapi = format_ytdlp_error("ERROR: Could not copy Chrome cookie database.", "");
+        assert!(dpapi.contains("cookies.txt"));
+
+        let edge = format_ytdlp_error("ERROR: Failed to decrypt with DPAPI", "");
+        assert!(edge.contains("cookies.txt"));
+
+        let missing = format_ytdlp_error("ERROR: could not find firefox cookies database in ...", "");
+        assert!(missing.contains("cookies.txt"));
+
+        assert_eq!(
+            format_ytdlp_error("line 1\nERROR: Video unavailable", ""),
+            "ERROR: Video unavailable"
+        );
     }
 
     #[test]
@@ -1421,6 +1561,37 @@ mod tests {
         assert!(!is_valid_video_id("nhạc"));
         assert!(!is_valid_video_id("abc/def"));
         assert!(!is_valid_video_id(&"a".repeat(65)));
+    }
+
+    #[test]
+    fn test_is_supported_media_url() {
+        assert!(is_supported_media_url("https://www.youtube.com/watch?v=rFZHOHl-L8A"));
+        assert!(is_supported_media_url("  https://youtu.be/rFZHOHl-L8A  "));
+        assert!(is_supported_media_url("https://music.youtube.com/watch?v=abc123"));
+        assert!(is_supported_media_url("https://soundcloud.com/artist/track"));
+        assert!(is_supported_media_url("https://on.soundcloud.com/abcde"));
+        assert!(is_supported_media_url("https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC"));
+        assert!(is_supported_media_url("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"));
+        assert!(is_supported_media_url("https://open.spotify.com/album/1DFixLWuPkv3KT3TnV35m3"));
+
+        assert!(!is_supported_media_url(""));
+        assert!(!is_supported_media_url("   "));
+        assert!(!is_supported_media_url("lofi hip hop"));
+        assert!(!is_supported_media_url("https://github.com/motly-suana/MotlySCL"));
+        assert!(!is_supported_media_url("https://open.spotify.com/artist/12345"));
+        assert!(!is_supported_media_url("file:///C:/music/song.mp3"));
+        assert!(!is_supported_media_url("javascript:alert(1)"));
+        assert!(!is_supported_media_url("https://youtu.be/abc\nhttps://youtu.be/def"));
+    }
+
+    #[test]
+    fn test_is_youtube_track_id() {
+        assert!(is_youtube_track_id("rYWLIJB214Q"));
+        assert!(is_youtube_track_id("https://www.youtube.com/watch?v=rYWLIJB214Q"));
+        assert!(is_youtube_track_id("https://youtu.be/rYWLIJB214Q"));
+        assert!(!is_youtube_track_id("https://soundcloud.com/foo/bar"));
+        assert!(!is_youtube_track_id("sp:Sơn Tùng"));
+        assert!(!is_youtube_track_id("https://www.youtube.com/watch?v=abc def"));
     }
 
     #[test]

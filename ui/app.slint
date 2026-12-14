@@ -4,6 +4,10 @@ export struct TrackItem {
     active: bool,
 }
 
+export struct LyricRow {
+    text: string,
+}
+
 export struct QueueRow {
     title: string,
     meta: string,
@@ -16,60 +20,221 @@ export struct QueueRow {
 }
 
 global Theme {
-    in-out property <bool> light: false;
+    in-out property <int> theme-id: 0;
+    property <bool> is-light: theme-id == 1;
 
-    out property <color> bg: light ? #F4F5F7 : #121212;
-    out property <color> card: light ? #FFFFFF : #1E1E1E;
-    out property <color> border: light ? #E0E2E7 : #282828;
-    out property <color> input-bg: light ? #FFFFFF : #1E1E1E;
-    out property <color> input-border: light ? #D0D4DC : #2C2C2C;
-    out property <color> surface: light ? #ECEEF2 : #242424;
-    out property <color> surface-hover: light ? #E2E5EB : #2C2C2C;
-    out property <color> surface-pressed: light ? #D6DAE3 : #333333;
-    out property <color> surface-active: light ? #E4F5EA : #1E3A28;
-    out property <color> surface-active-pressed: light ? #D2EEDD : #1A4D2B;
-    out property <color> row-hover: light ? #F0F2F5 : #252525;
-    out property <color> row-selected: light ? #E4E8EF : #2A2A2A;
-    out property <color> row-group: light ? #F3F4F7 : #232323;
-    out property <color> row-group-hover: light ? #E8EBF0 : #2B2B2B;
-    out property <color> row-active: light ? #E4F5EA : #223529;
-    out property <color> row-indent-bar: light ? #CBD0DA : #3A3A3A;
-    out property <color> thumb-bg: light ? #E8EAEE : #141414;
-    out property <color> thumb-icon: light ? #B0B5BF : #3E3E3E;
-    out property <color> slider-track: light ? #D4D8E0 : #333333;
-    out property <color> slider-disabled: light ? #B8BDC7 : #4A4A4A;
-    out property <color> slider-thumb: light ? #181818 : #FFFFFF;
-    out property <color> scroll-track: light ? #ECEEF2 : #1A1A1A;
-    out property <color> scroll-thumb: light ? #C4C9D2 : #3A3A3A;
-    out property <color> scroll-thumb-hover: light ? #9FA6B2 : #5A5A5A;
-    out property <color> tab-hover: light ? #EAECEF : #181818;
-    out property <color> text-primary: light ? #16181D : #FFFFFF;
-    out property <color> text-btn: light ? #1F2329 : #EAEAEA;
-    out property <color> text-secondary: light ? #5F6672 : #A0A0A0;
-    out property <color> text-muted: light ? #6C7380 : #9A9A9A;
-    out property <color> text-subtle: light ? #6E7684 : #8A8A8A;
-    out property <color> text-dim: light ? #858C99 : #6E6E6E;
-    out property <color> placeholder: light ? #8A919E : #7A7A7A;
-    out property <color> source-yt: light ? #1F2329 : #E0E0E0;
-    out property <color> source-sc: light ? #E04B00 : #FF7733;
-    out property <color> btn-icon-bg: light ? #E6E9EF : #2A2A2A;
-    out property <color> btn-icon-bg-alt: light ? #E8EBF0 : #2E2E2E;
-    out property <color> btn-icon-hover: light ? #DADEE6 : #343434;
-    out property <color> btn-icon-pressed: light ? #CFD4DF : #3B3B3B;
-    out property <color> danger-hover: light ? #D94848 : #7A2B2B;
-    out property <color> danger-pressed: light ? #B83535 : #5A2222;
-    out property <color> update-hover: light ? #2B6CB0 : #2C6BA5;
-    out property <color> update-pressed: light ? #1E4E79 : #1F4E79;
-    out property <color> modal-border: light ? #D5D9E2 : #333333;
-    out property <color> accent: #1DB954;
-    out property <color> accent-hover: #1ED760;
-    out property <color> accent-pressed: #169C46;
-    out property <color> accent-fg: #121212;
+    out property <color> bg:
+        theme-id == 1 ? #F4F5F7 :
+        theme-id == 2 ? #000000 :
+        theme-id == 3 ? #0B1120 :
+        theme-id == 4 ? #2E3440 :
+        theme-id == 5 ? #191724 :
+        #121212;
+    out property <color> card:
+        theme-id == 1 ? #FFFFFF :
+        theme-id == 2 ? #0B0B0B :
+        theme-id == 3 ? #111A2E :
+        theme-id == 4 ? #3B4252 :
+        theme-id == 5 ? #1F1D2E :
+        #1E1E1E;
+    out property <color> border:
+        theme-id == 1 ? #E0E2E7 :
+        theme-id == 2 ? #1F1F1F :
+        theme-id == 3 ? #1E293B :
+        theme-id == 4 ? #434C5E :
+        theme-id == 5 ? #26233A :
+        #282828;
+    out property <color> input-bg:
+        theme-id == 1 ? #FFFFFF :
+        theme-id == 2 ? #0E0E0E :
+        theme-id == 3 ? #0F172A :
+        theme-id == 4 ? #353C4A :
+        theme-id == 5 ? #1F1D2E :
+        #1E1E1E;
+    out property <color> input-border:
+        theme-id == 1 ? #D0D4DC :
+        theme-id == 2 ? #262626 :
+        theme-id == 3 ? #273549 :
+        theme-id == 4 ? #4C566A :
+        theme-id == 5 ? #312D47 :
+        #2C2C2C;
+    out property <color> surface:
+        theme-id == 1 ? #ECEEF2 :
+        theme-id == 2 ? #141414 :
+        theme-id == 3 ? #1A243B :
+        theme-id == 4 ? #434C5E :
+        theme-id == 5 ? #26233A :
+        #242424;
+    out property <color> surface-hover:
+        theme-id == 1 ? #E2E5EB :
+        theme-id == 2 ? #1E1E1E :
+        theme-id == 3 ? #22304D :
+        theme-id == 4 ? #4C566A :
+        theme-id == 5 ? #302C47 :
+        #2C2C2C;
+    out property <color> surface-pressed:
+        theme-id == 1 ? #D6DAE3 :
+        theme-id == 2 ? #282828 :
+        theme-id == 3 ? #2A3B5E :
+        theme-id == 4 ? #556075 :
+        theme-id == 5 ? #3A3554 :
+        #333333;
+    out property <color> surface-active:
+        theme-id == 1 ? #E4F5EA :
+        theme-id == 2 ? #122E1C :
+        theme-id == 3 ? #14324A :
+        theme-id == 4 ? #2E4857 :
+        theme-id == 5 ? #3B2D38 :
+        #1E3A28;
+    out property <color> surface-active-pressed:
+        theme-id == 1 ? #D2EEDD :
+        theme-id == 2 ? #173F25 :
+        theme-id == 3 ? #1A4261 :
+        theme-id == 4 ? #365668 :
+        theme-id == 5 ? #4A3846 :
+        #1A4D2B;
+    out property <color> row-hover:
+        theme-id == 1 ? #F0F2F5 :
+        theme-id == 2 ? #141414 :
+        theme-id == 3 ? #182338 :
+        theme-id == 4 ? #434C5E :
+        theme-id == 5 ? #26233A :
+        #252525;
+    out property <color> row-selected:
+        theme-id == 1 ? #E4E8EF :
+        theme-id == 2 ? #1B1B1B :
+        theme-id == 3 ? #1E2C45 :
+        theme-id == 4 ? #4C566A :
+        theme-id == 5 ? #2E2A45 :
+        #2A2A2A;
+    out property <color> row-group:
+        theme-id == 1 ? #F3F4F7 :
+        theme-id == 2 ? #111111 :
+        theme-id == 3 ? #151F33 :
+        theme-id == 4 ? #373E4D :
+        theme-id == 5 ? #232036 :
+        #232323;
+    out property <color> row-group-hover:
+        theme-id == 1 ? #E8EBF0 :
+        theme-id == 2 ? #1A1A1A :
+        theme-id == 3 ? #1C2942 :
+        theme-id == 4 ? #41495B :
+        theme-id == 5 ? #2C2842 :
+        #2B2B2B;
+    out property <color> row-active:
+        theme-id == 1 ? #E4F5EA :
+        theme-id == 2 ? #142B1C :
+        theme-id == 3 ? #163047 :
+        theme-id == 4 ? #344B59 :
+        theme-id == 5 ? #342A36 :
+        #223529;
+    out property <color> row-indent-bar:
+        theme-id == 1 ? #CBD0DA :
+        theme-id == 2 ? #2B2B2B :
+        theme-id == 3 ? #273549 :
+        theme-id == 4 ? #5E6A82 :
+        theme-id == 5 ? #3B3654 :
+        #3A3A3A;
+    out property <color> thumb-bg:
+        theme-id == 1 ? #E8EAEE :
+        theme-id == 2 ? #050505 :
+        theme-id == 3 ? #090E1A :
+        theme-id == 4 ? #262B36 :
+        theme-id == 5 ? #14121D :
+        #141414;
+    out property <color> thumb-icon: is-light ? #B0B5BF : #3E3E3E;
+    out property <color> slider-track:
+        theme-id == 1 ? #D4D8E0 :
+        theme-id == 3 ? #23304A :
+        theme-id == 4 ? #4C566A :
+        theme-id == 5 ? #35314D :
+        #333333;
+    out property <color> slider-disabled: is-light ? #B8BDC7 : #4A4A4A;
+    out property <color> slider-thumb: is-light ? #181818 : #FFFFFF;
+    out property <color> scroll-track: is-light ? #ECEEF2 : #1A1A1A;
+    out property <color> scroll-thumb: is-light ? #C4C9D2 : #3A3A3A;
+    out property <color> scroll-thumb-hover: is-light ? #9FA6B2 : #5A5A5A;
+    out property <color> tab-hover:
+        theme-id == 1 ? #EAECEF :
+        theme-id == 3 ? #172238 :
+        theme-id == 4 ? #3B4252 :
+        theme-id == 5 ? #26233A :
+        #181818;
+    out property <color> text-primary:
+        theme-id == 1 ? #16181D :
+        theme-id == 3 ? #F1F5F9 :
+        theme-id == 4 ? #ECEFF4 :
+        theme-id == 5 ? #E0DEF4 :
+        #FFFFFF;
+    out property <color> text-btn:
+        theme-id == 1 ? #1F2329 :
+        theme-id == 3 ? #E2E8F0 :
+        theme-id == 4 ? #E5E9F0 :
+        theme-id == 5 ? #E0DEF4 :
+        #EAEAEA;
+    out property <color> text-secondary:
+        theme-id == 1 ? #5F6672 :
+        theme-id == 3 ? #94A3B8 :
+        theme-id == 4 ? #D8DEE9 :
+        theme-id == 5 ? #B4B0CE :
+        #A0A0A0;
+    out property <color> text-muted:
+        theme-id == 1 ? #6C7380 :
+        theme-id == 3 ? #8696AB :
+        theme-id == 4 ? #B8C2D1 :
+        theme-id == 5 ? #908CAA :
+        #9A9A9A;
+    out property <color> text-subtle:
+        theme-id == 1 ? #6E7684 :
+        theme-id == 3 ? #78889E :
+        theme-id == 4 ? #A3AFBF :
+        theme-id == 5 ? #837F9E :
+        #8A8A8A;
+    out property <color> text-dim:
+        theme-id == 1 ? #858C99 :
+        theme-id == 3 ? #5E6E84 :
+        theme-id == 4 ? #7B8699 :
+        theme-id == 5 ? #6E6A86 :
+        #6E6E6E;
+    out property <color> placeholder: is-light ? #8A919E : #7A7A7A;
+    out property <color> source-yt: is-light ? #1F2329 : #E0E0E0;
+    out property <color> source-sc: is-light ? #E04B00 : #FF7733;
+    out property <color> btn-icon-bg: is-light ? #E6E9EF : #2A2A2A;
+    out property <color> btn-icon-bg-alt: is-light ? #E8EBF0 : #2E2E2E;
+    out property <color> btn-icon-hover: is-light ? #DADEE6 : #343434;
+    out property <color> btn-icon-pressed: is-light ? #CFD4DF : #3B3B3B;
+    out property <color> danger-hover: is-light ? #D94848 : #7A2B2B;
+    out property <color> danger-pressed: is-light ? #B83535 : #5A2222;
+    out property <color> update-hover: is-light ? #2B6CB0 : #2C6BA5;
+    out property <color> update-pressed: is-light ? #1E4E79 : #1F4E79;
+    out property <color> modal-border: is-light ? #D5D9E2 : #333333;
+    out property <color> accent:
+        theme-id == 3 ? #38BDF8 :
+        theme-id == 4 ? #88C0D0 :
+        theme-id == 5 ? #EBBCBA :
+        #1DB954;
+    out property <color> accent-hover:
+        theme-id == 3 ? #60CDFA :
+        theme-id == 4 ? #9ACCD9 :
+        theme-id == 5 ? #F2CAC8 :
+        #1ED760;
+    out property <color> accent-pressed:
+        theme-id == 3 ? #0EA5E9 :
+        theme-id == 4 ? #6FB0C2 :
+        theme-id == 5 ? #D99F9D :
+        #169C46;
+    out property <color> accent-fg:
+        theme-id == 2 ? #080808 :
+        theme-id == 3 ? #08121E :
+        theme-id == 4 ? #1E242D :
+        theme-id == 5 ? #191724 :
+        #121212;
 }
 
 component RoundedInput inherits Rectangle {
     in-out property <string> text;
     in property <string> placeholder;
+    out property <bool> has-focus: input.has-focus;
     callback accepted(string);
 
     height: 36px;
@@ -209,7 +374,9 @@ component LoadingBar inherits Rectangle {
 
 component DarkScrollView inherits Rectangle {
     in property <length> content-height: 0px;
+    in property <bool> interactive: true;
     out property <length> viewport-width: flick.width;
+    out property <length> viewport-height: flick.height;
     in-out property <length> content-y <=> flick.content-y;
 
     background: transparent;
@@ -222,7 +389,7 @@ component DarkScrollView inherits Rectangle {
         height: parent.height;
         content-height: root.content-height;
         content-width: self.width;
-        interactive: true;
+        interactive: root.interactive;
 
         @children
     }
@@ -297,18 +464,383 @@ component ActionPill inherits Rectangle {
     }
 }
 
+component VerticalEqSlider inherits Rectangle {
+    in property <int> value: 0;
+    in property <string> label;
+    callback changed(int);
+    callback committed(int);
+
+    property <bool> dragging: false;
+    property <int> drag-value: 0;
+    property <int> display-value: dragging ? drag-value : Math.clamp(root.value, -12, 12);
+    property <float> ratio: (12 - display-value) / 24.0;
+
+    height: 158px;
+    background: transparent;
+
+    Text {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: 16px;
+        text: (display-value > 0 ? "+" : "") + display-value;
+        color: display-value != 0 ? Theme.accent : Theme.text-muted;
+        font-size: 10px;
+        font-weight: display-value != 0 ? 700 : 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    track-area := Rectangle {
+        x: 0px;
+        y: 18px;
+        width: parent.width;
+        height: 116px;
+        background: transparent;
+
+        function calc-db(py: length) -> int {
+            return Math.clamp(
+                Math.round(12.0 - Math.clamp(py / Math.max(1px, track-area.height), 0.0, 1.0) * 24.0),
+                -12,
+                12
+            );
+        }
+
+        // Center 0 dB tick
+        Rectangle {
+            x: (parent.width - 14px) / 2;
+            y: parent.height / 2;
+            width: 14px;
+            height: 1px;
+            background: Theme.border;
+        }
+
+        track := Rectangle {
+            x: (parent.width - 4px) / 2;
+            y: 4px;
+            width: 4px;
+            height: parent.height - 8px;
+            border-radius: 2px;
+            background: Theme.slider-track;
+
+            Rectangle {
+                x: 0px;
+                y: Math.min(0.5, root.ratio) * parent.height;
+                width: parent.width;
+                height: Math.abs(root.ratio - 0.5) * parent.height;
+                border-radius: 2px;
+                background: Theme.accent;
+            }
+        }
+
+        Rectangle {
+            width: 12px;
+            height: 12px;
+            border-radius: 6px;
+            x: (parent.width - self.width) / 2;
+            y: 4px + track.height * root.ratio - self.height / 2;
+            background: (eq-ta.has-hover || root.dragging) ? Theme.slider-thumb : Theme.accent;
+            border-width: 1px;
+            border-color: Theme.card;
+        }
+
+        eq-ta := TouchArea {
+            mouse-cursor: pointer;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) {
+                    root.dragging = true;
+                    root.drag-value = track-area.calc-db(self.mouse-y);
+                    root.changed(root.drag-value);
+                } else if (event.kind == PointerEventKind.up) {
+                    if (root.dragging) {
+                        root.dragging = false;
+                        let next = track-area.calc-db(self.mouse-y);
+                        if (next != root.drag-value) {
+                            root.drag-value = next;
+                            root.changed(next);
+                        }
+                        root.committed(next);
+                    }
+                } else if (event.kind == PointerEventKind.cancel) {
+                    if (root.dragging) {
+                        root.dragging = false;
+                        root.committed(root.drag-value);
+                    }
+                }
+            }
+            moved => {
+                if (root.dragging) {
+                    let next = track-area.calc-db(self.mouse-y);
+                    if (next != root.drag-value) {
+                        root.drag-value = next;
+                        root.changed(next);
+                    }
+                }
+            }
+        }
+    }
+
+    Text {
+        x: 0px;
+        y: 138px;
+        width: parent.width;
+        height: 16px;
+        text: root.label;
+        color: Theme.text-secondary;
+        font-size: 10px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+component LyricsPanel inherits Rectangle {
+    in property <bool> lang-en: false;
+    in property <[LyricRow]> lines: [];
+    in property <int> mode: 0; // 0: idle/no track, 1: loading, 2: synced, 3: plain, 4: not found
+    in property <int> active-index: -1;
+    in-out property <string> query: "";
+    in-out property <bool> auto-scroll: true;
+    callback search(string);
+    callback seek-line(int);
+    callback focus-changed(bool);
+
+    function sync-scroll() {
+        if (root.auto-scroll && root.mode == 2 && root.active-index >= 0 && lrc-scroll.viewport-height > 0px) {
+            lrc-scroll.content-y = -Math.clamp(
+                root.active-index * 42px - (lrc-scroll.viewport-height - 42px) / 2,
+                0px,
+                Math.max(0px, lrc-scroll.content-height - lrc-scroll.viewport-height)
+            );
+        } else if (root.mode != 2) {
+            lrc-scroll.content-y = 0px;
+        }
+    }
+
+    init => {
+        root.sync-scroll();
+    }
+
+    changed active-index => {
+        root.sync-scroll();
+    }
+
+    changed auto-scroll => {
+        root.sync-scroll();
+    }
+
+    changed mode => {
+        root.sync-scroll();
+    }
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 8px;
+
+        // Row 1: Manual keyword search
+        HorizontalLayout {
+            height: 32px;
+            spacing: 6px;
+
+            lrc-input := RoundedInput {
+                horizontal-stretch: 1;
+                height: 32px;
+                text <=> root.query;
+                placeholder: root.lang-en ? "Artist - Title (manual lookup)..." : "Ca sĩ - Tên bài (tìm lời thủ công)...";
+                accepted(val) => {
+                    root.search(val);
+                }
+                changed has-focus => {
+                    root.focus-changed(self.has-focus);
+                }
+            }
+
+            Rectangle {
+                width: 58px;
+                height: 32px;
+                border-radius: 8px;
+                background: lrc-go-ta.pressed ? Theme.accent-pressed : lrc-go-ta.has-hover ? Theme.accent-hover : Theme.accent;
+                Text {
+                    text: root.lang-en ? "Find" : "Tìm";
+                    color: Theme.accent-fg;
+                    font-size: 11px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                lrc-go-ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.search(root.query); }
+                }
+            }
+        }
+
+        // Row 2: Status badge + Auto-scroll toggle
+        HorizontalLayout {
+            height: 22px;
+            spacing: 6px;
+
+            Rectangle {
+                width: mode-lbl.preferred-width + 14px;
+                height: 20px;
+                border-radius: 6px;
+                background: root.mode == 2 ? Theme.surface-active : Theme.surface;
+                border-width: 1px;
+                border-color: root.mode == 2 ? Theme.accent : Theme.border;
+                mode-lbl := Text {
+                    text: root.mode == 2 ? (root.lang-en ? "Synced · Click line to seek" : "Đồng bộ · Bấm câu để tua")
+                        : root.mode == 3 ? (root.lang-en ? "Plain lyrics" : "Lời thường")
+                        : root.mode == 1 ? (root.lang-en ? "Searching LRCLib..." : "Đang tìm trên LRCLib...")
+                        : root.mode == 4 ? (root.lang-en ? "No lyrics found" : "Không có lời")
+                        : (root.lang-en ? "LRCLib" : "LRCLib");
+                    color: root.mode == 2 ? Theme.accent : Theme.text-muted;
+                    font-size: 10px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+
+            if root.mode == 2: Rectangle {
+                width: 56px;
+                height: 20px;
+                border-radius: 6px;
+                background: root.auto-scroll ? Theme.accent : (auto-ta.has-hover ? Theme.btn-icon-hover : Theme.surface);
+                border-width: 1px;
+                border-color: root.auto-scroll ? Theme.accent : Theme.border;
+                Text {
+                    text: "Auto";
+                    color: root.auto-scroll ? Theme.accent-fg : Theme.text-secondary;
+                    font-size: 10px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                auto-ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.auto-scroll = !root.auto-scroll; }
+                }
+            }
+        }
+
+        // Body: mounted DarkScrollView + status overlay
+        body-box := Rectangle {
+            vertical-stretch: 1;
+            clip: true;
+
+            lrc-scroll := DarkScrollView {
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: parent.height;
+                visible: (root.mode == 2 || root.mode == 3) && root.lines.length > 0;
+                content-height: root.lines.length * 42px;
+
+                changed viewport-height => {
+                    root.sync-scroll();
+                }
+
+                for row[i] in root.lines: Rectangle {
+                    x: 0px;
+                    y: i * 42px;
+                    width: parent.viewport-width;
+                    height: 40px;
+                    border-radius: 6px;
+                    background: (root.mode == 2 && i == root.active-index)
+                        ? Theme.row-selected
+                        : (root.mode == 2 && line-ta.has-hover)
+                            ? Theme.row-hover
+                            : transparent;
+
+                    if root.mode == 2 && i == root.active-index: Rectangle {
+                        x: 2px;
+                        y: 8px;
+                        width: 3px;
+                        height: 24px;
+                        border-radius: 1.5px;
+                        background: Theme.accent;
+                    }
+
+                    Text {
+                        x: 10px;
+                        width: parent.width - 18px;
+                        height: parent.height;
+                        text: row.text;
+                        color: root.mode == 2
+                            ? (i == root.active-index ? Theme.text-primary : (i < root.active-index ? Theme.text-muted : Theme.text-secondary))
+                            : Theme.text-secondary;
+                        font-size: (root.mode == 2 && i == root.active-index) ? 13px : 12px;
+                        font-weight: (root.mode == 2 && i == root.active-index) ? 700 : 400;
+                        vertical-alignment: center;
+                        wrap: word-wrap;
+                        overflow: elide;
+                    }
+
+                    line-ta := TouchArea {
+                        enabled: root.mode == 2;
+                        mouse-cursor: root.mode == 2 ? pointer : default;
+                        clicked => {
+                            if (root.mode == 2) {
+                                root.seek-line(i);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.mode != 2 && root.mode != 3: VerticalLayout {
+                alignment: center;
+                padding: 20px;
+                spacing: 6px;
+
+                Text {
+                    text: root.mode == 1 ? (root.lang-en ? "Searching lyrics..." : "Đang tìm lời bài hát...")
+                        : root.mode == 4 ? (root.lang-en ? "No lyrics found on LRCLib" : "Không có bản ghi lời trên LRCLib")
+                        : (root.lang-en ? "Nothing playing" : "Chưa có bài hát đang phát");
+                    color: Theme.text-primary;
+                    font-size: 14px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                }
+
+                Text {
+                    text: root.mode == 1 ? root.query
+                        : root.mode == 4 ? (root.lang-en ? "You can edit the keywords above and click Find to retry." : "Bạn có thể sửa từ khóa ở trên và bấm Tìm để thử lại.")
+                        : (root.lang-en ? "Play a track to fetch synced lyrics automatically." : "Phát một bài hát để tự động tải lời đồng bộ.");
+                    color: Theme.text-muted;
+                    font-size: 11px;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+        }
+    }
+}
+
 export component AppWindow inherits Window {
     title: "SonaLite";
     icon: @image-url("../assets/icon_64.png");
-    preferred-width: 760px;
-    preferred-height: 480px;
-    min-width: 680px;
-    min-height: 440px;
+    preferred-width: 960px;
+    preferred-height: 600px;
+    min-width: root.mini-mode ? 320px : 880px;
+    min-height: root.mini-mode ? 68px : 540px;
     background: Theme.bg;
+    forward-focus: key-scope;
 
-    in-out property <bool> light-theme <=> Theme.light;
+    in-out property <bool> mini-mode: false;
+    in-out property <int> theme-id <=> Theme.theme-id;
     in-out property <bool> lang-en: false;
-    in-out property <bool> settings-open: false;
+    in-out property <bool> resume-on-startup: true;
+    in-out property <bool> loudnorm: false;
+    in-out property <bool> discord-rpc: false;
+    in-out property <string> discord-client-id: "";
+    in-out property <bool> discord-id-focused: false;
+    in-out property <bool> search-input-focused: false;
+    in-out property <int> cookies-browser: 0;
+    in-out property <bool> has-cookies-file: false;
     in-out property <bool> speed-menu-open: false;
     in-out property <string> speed-label: "1.0x";
     in-out property <float> playback-speed: 1.0;
@@ -330,18 +862,57 @@ export component AppWindow inherits Window {
     in-out property <string> pos-text: "00:00";
     in-out property <string> dur-text: "00:00";
     in-out property <int> volume: 80;
-    in-out property <int> active-tab: 0;
+    in-out property <int> active-tab: 1;
+    in-out property <int> stage-right-tab: 0;
+    in-out property <bool> playlist-input-focused: false;
+    in-out property <bool> lyrics-input-focused: false;
+    in-out property <[LyricRow]> lyrics-lines: [];
+    in-out property <int> lyrics-mode: 0;
+    in-out property <int> lyrics-active-index: -1;
+    in-out property <string> lyrics-query: "";
+    in-out property <bool> lyrics-auto-scroll: true;
     in-out property <int> selected-search: -1;
     in-out property <[TrackItem]> search-results: [];
+    in-out property <[TrackItem]> history-items: [];
     in-out property <[QueueRow]> queue-rows: [];
     in-out property <int> queue-count: 0;
     in-out property <[string]> playlist-names: [];
     in-out property <string> playlist-name-input: "";
     in-out property <bool> picker-open: false;
     in-out property <string> picker-title: "";
+    in-out property <[int]> eq-bands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    in-out property <int> eq-preset-idx: 0;
+    in-out property <int> pitch-semitones: 0;
+    in-out property <int> ab-loop-state: 0;
+    in-out property <string> ab-loop-text: "";
+    in-out property <int> sleep-mode: 0;
+    in-out property <string> sleep-countdown: "";
+    in-out property <[string]> audio-devices: [];
+    in-out property <int> selected-audio-device: 0;
 
-    callback set-light-theme(bool);
+    callback set-theme-id(int);
     callback set-lang-en(bool);
+    callback set-resume-on-startup(bool);
+    callback set-loudnorm(bool);
+    callback set-discord-rpc(bool);
+    callback set-cookies-browser(int);
+    callback import-cookies-file();
+    callback clear-cookies-file();
+    callback quick-paste();
+    callback play-history-item(int);
+    callback add-history-item(int);
+    callback open-pl-picker-history(int);
+    callback clear-history();
+    callback set-eq-band(int, int);
+    callback commit-eq();
+    callback select-eq-preset(int);
+    callback reset-eq();
+    callback set-pitch(int);
+    callback toggle-ab-loop();
+    callback clear-ab-loop();
+    callback set-sleep-timer(int);
+    callback select-audio-device(int);
+    callback refresh-audio-devices();
     callback select-speed(float);
     callback submit-search(string);
     callback play-search-item(int);
@@ -371,326 +942,204 @@ export component AppWindow inherits Window {
     callback open-pl-picker-group(int);
     callback confirm-add-to-playlist(string);
     callback close-pl-picker();
+    callback ensure-lyrics();
+    callback search-lyrics(string);
+    callback seek-lyric(int);
+    callback toggle-mini-mode();
+    callback drag-mini-window();
+    callback open-mini-menu();
+    callback set-discord-client-id(string);
 
-    HorizontalLayout {
-        padding: 14px;
-        spacing: 12px;
+    key-scope := FocusScope {
+        width: 100%;
+        height: 100%;
+        key-pressed(event) => {
+            if (!event.repeat && !root.picker-open && !root.search-input-focused
+                && !(root.active-tab == 2 && root.playlist-input-focused)
+                && !((root.active-tab == 3 || (root.active-tab == 1 && root.stage-right-tab == 1)) && root.lyrics-input-focused)
+                && !(root.active-tab == 6 && root.discord-id-focused)
+                && event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta
+                && (event.text == "v" || event.text == "V" || event.text == "\u{0016}")) {
+                root.speed-menu-open = false;
+                root.quick-paste();
+                return accept;
+            }
+            if (!event.repeat && !root.picker-open && !root.search-input-focused
+                && !(root.active-tab == 2 && root.playlist-input-focused)
+                && !((root.active-tab == 3 || (root.active-tab == 1 && root.stage-right-tab == 1)) && root.lyrics-input-focused)
+                && !(root.active-tab == 6 && root.discord-id-focused)
+                && event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta
+                && (event.text == "m" || event.text == "M" || event.text == "\u{000D}")) {
+                root.speed-menu-open = false;
+                root.toggle-mini-mode();
+                return accept;
+            }
+            return reject;
+        }
 
-        // Left Column: Now Playing Card
-        Rectangle {
-            width: 320px;
-            background: Theme.card;
-            border-radius: 8px;
-            border-width: 1px;
-            border-color: Theme.border;
+        if !root.mini-mode: Rectangle {
+            width: 100%;
+            height: 100%;
 
             VerticalLayout {
-                padding: 14px;
-                spacing: 10px;
+                spacing: 0px;
 
-                // 16:9 Thumbnail Container
+            // Main Workspace: Left Sidebar + Right Content Stage
+            HorizontalLayout {
+                vertical-stretch: 1;
+                padding: 12px;
+                spacing: 12px;
+
+                // Left Sidebar Navigation (display order, mapped to fixed active-tab 0..6)
                 Rectangle {
-                    height: 164px;
+                    width: 170px;
+                    background: Theme.card;
                     border-radius: 8px;
-                    background: Theme.thumb-bg;
-                    clip: true;
+                    border-width: 1px;
+                    border-color: Theme.border;
 
-                    if root.has-thumbnail: Image {
-                        source: root.thumbnail;
-                        width: parent.width;
-                        height: parent.height;
-                        image-fit: cover;
-                    }
-
-                    if !root.has-thumbnail: Path {
-                        width: 44px;
-                        height: 44px;
-                        x: (parent.width - self.width) / 2;
-                        y: (parent.height - self.height) / 2;
-                        viewbox-width: 24;
-                        viewbox-height: 24;
-                        fill: Theme.thumb-icon;
-                        commands: "M 12 3 V 14.5 C 11.2 14.1 10.3 13.9 9.4 14.1 C 7.5 14.5 6.4 16.1 6.8 17.8 C 7.2 19.5 9 20.5 10.9 20.1 C 12.6 19.7 13.8 18.2 13.8 16.4 V 8.2 L 19 6.9 V 12.5 C 18.2 12.1 17.3 11.9 16.4 12.1 C 14.5 12.5 13.4 14.1 13.8 15.8 C 14.2 17.5 16 18.5 17.9 18.1 C 19.6 17.7 20.8 16.2 20.8 14.4 V 3 Z";
-                    }
-                }
-
-                // Title & Status
-                VerticalLayout {
-                    spacing: 3px;
-
-                    Text {
-                        text: root.now-title;
-                        color: Theme.text-primary;
-                        font-size: 14px;
-                        font-weight: 700;
-                        overflow: elide;
-                    }
-
-                    Text {
-                        text: root.status-text;
-                        color: Theme.text-secondary;
-                        font-size: 11px;
-                        overflow: elide;
-                    }
-                }
-
-                // Track Loading Indicator + Seek Bar + Timestamps
-                VerticalLayout {
-                    spacing: 2px;
-
-                    LoadingBar {
-                        active: root.is-loading-track;
-                    }
-
-                    SlimSlider {
-                        value <=> root.pos-secs;
-                        maximum: Math.max(1, root.dur-secs);
-                        enabled: root.dur-secs > 0;
-                        preview(v) => { root.seek-preview(v); }
-                        committed(v) => { root.seek-commit(v); }
-                        canceled => { root.seek-cancel(); }
-                    }
-
-                    HorizontalLayout {
-                        Text {
-                            text: root.pos-text;
-                            color: Theme.text-secondary;
-                            font-size: 11px;
-                        }
-                        Rectangle { horizontal-stretch: 1; }
-                        Text {
-                            text: root.dur-text;
-                            color: Theme.text-secondary;
-                            font-size: 11px;
-                        }
-                    }
-                }
-
-                Rectangle { vertical-stretch: 1; }
-
-                // Vector Playback Controls
-                HorizontalLayout {
-                    alignment: center;
-                    spacing: 8px;
-                    height: 44px;
-
-                    // Shuffle
-                    Rectangle {
-                        width: 40px;
-                        height: 32px;
-                        y: 6px;
-                        border-radius: 8px;
-                        background: shuf-ta.has-hover ? Theme.surface-hover : transparent;
-                        Path {
-                            width: 18px;
-                            height: 18px;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                            viewbox-width: 24;
-                            viewbox-height: 24;
-                            fill: root.shuffle-on ? Theme.accent : Theme.text-muted;
-                            commands: "M 16 4 L 20 8 L 16 12 V 9.5 H 14.2 L 11.8 12.6 L 14.2 15.5 H 16 V 13 L 20 17 L 16 21 V 18.5 H 13 L 9.8 14.4 L 7 18 H 4 V 15.5 H 5.8 L 8.2 12.4 L 5.8 9.5 H 4 V 7 H 7 L 9.8 10.6 L 13 6.5 H 16 Z";
-                        }
-                        shuf-ta := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.toggle-shuffle(); }
-                        }
-                    }
-
-                    // Prev
-                    Rectangle {
-                        width: 36px;
-                        height: 36px;
-                        y: 4px;
-                        border-radius: 8px;
-                        background: prev-ta.has-hover ? Theme.surface-hover : transparent;
-                        Path {
-                            width: 18px;
-                            height: 18px;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                            viewbox-width: 24;
-                            viewbox-height: 24;
-                            fill: Theme.text-btn;
-                            commands: "M 6 6 H 8.5 V 18 H 6 Z M 18 6 L 9.5 12 L 18 18 Z";
-                        }
-                        prev-ta := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.prev-track(); }
-                        }
-                    }
-
-                    // Circular Green Play/Pause
-                    Rectangle {
-                        width: 42px;
-                        height: 42px;
-                        y: 1px;
-                        border-radius: 21px;
-                        background: pp-ta.pressed ? Theme.accent-pressed : pp-ta.has-hover ? Theme.accent-hover : Theme.accent;
-
-                        if root.is-playing: Path {
-                            width: 18px;
-                            height: 18px;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                            viewbox-width: 24;
-                            viewbox-height: 24;
-                            fill: Theme.accent-fg;
-                            commands: "M 6 5 H 10 V 19 H 6 Z M 14 5 H 18 V 19 H 14 Z";
-                        }
-
-                        if !root.is-playing: Path {
-                            width: 18px;
-                            height: 18px;
-                            x: (parent.width - self.width) / 2 + 1px;
-                            y: (parent.height - self.height) / 2;
-                            viewbox-width: 24;
-                            viewbox-height: 24;
-                            fill: Theme.accent-fg;
-                            commands: "M 8 5 L 19 12 L 8 19 Z";
-                        }
-
-                        pp-ta := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.toggle-pause(); }
-                        }
-                    }
-
-                    // Next
-                    Rectangle {
-                        width: 36px;
-                        height: 36px;
-                        y: 4px;
-                        border-radius: 8px;
-                        background: next-ta.has-hover ? Theme.surface-hover : transparent;
-                        Path {
-                            width: 18px;
-                            height: 18px;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                            viewbox-width: 24;
-                            viewbox-height: 24;
-                            fill: Theme.text-btn;
-                            commands: "M 6 6 L 14.5 12 L 6 18 Z M 15.5 6 H 18 V 18 H 15.5 Z";
-                        }
-                        next-ta := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.next-track(); }
-                        }
-                    }
-
-                    // Loop
-                    Rectangle {
-                        width: 60px;
-                        height: 32px;
-                        y: 6px;
-                        border-radius: 8px;
-                        background: loop-ta.has-hover ? Theme.surface-hover : transparent;
-                        Text {
-                            text: root.loop-label;
-                            color: root.loop-on ? Theme.accent : Theme.text-muted;
-                            font-size: 12px;
-                            font-weight: 700;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        loop-ta := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.toggle-loop(); }
-                        }
-                    }
-                }
-
-                // Slim Volume Bar + Speed Button
-                HorizontalLayout {
-                    spacing: 8px;
-                    height: 22px;
-
-                    Rectangle {
-                        width: 18px;
-                        height: 22px;
-                        Path {
-                            width: 15px;
-                            height: 15px;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                            viewbox-width: 24;
-                            viewbox-height: 24;
-                            fill: Theme.text-secondary;
-                            commands: "M 3 9 V 15 H 7 L 12 20 V 4 L 7 9 Z M 15.5 8.5 C 16.8 9.5 17.5 10.7 17.5 12 C 17.5 13.3 16.8 14.5 15.5 15.5 L 14.2 14 C 15 13.4 15.5 12.7 15.5 12 C 15.5 11.3 15 10.6 14.2 10 Z";
-                        }
-                    }
-
-                    SlimSlider {
-                        horizontal-stretch: 1;
-                        y: 2px;
-                        value <=> root.volume;
-                        maximum: 100;
-                        preview(v) => { root.volume-changed(v); }
-                        committed(v) => { root.volume-changed(v); }
-                    }
-
-                    Text {
-                        width: 32px;
-                        text: root.volume + "%";
-                        color: Theme.text-secondary;
-                        font-size: 11px;
-                        horizontal-alignment: right;
-                        vertical-alignment: center;
-                    }
-
-                    Rectangle {
-                        width: 42px;
-                        height: 22px;
-                        border-radius: 6px;
-                        property <bool> custom-speed: Math.abs(root.playback-speed - 1.0) > 0.01;
-                        background: custom-speed
-                            ? (spd-ta.pressed ? Theme.surface-active-pressed : Theme.surface-active)
-                            : (spd-ta.pressed ? Theme.surface-pressed : spd-ta.has-hover ? Theme.surface-hover : Theme.surface);
-                        border-width: 1px;
-                        border-color: custom-speed || root.speed-menu-open ? Theme.accent : Theme.border;
+                    VerticalLayout {
+                        padding: 8px;
+                        spacing: 4px;
 
                         Text {
-                            text: root.speed-label;
-                            color: custom-speed ? Theme.accent : Theme.text-btn;
-                            font-size: 11px;
-                            font-weight: 700;
+                            height: 30px;
+                            text: "SonaLite";
+                            color: Theme.accent;
+                            font-size: 15px;
+                            font-weight: 800;
                             horizontal-alignment: center;
                             vertical-alignment: center;
                         }
 
-                        spd-ta := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => {
-                                root.speed-menu-open = !root.speed-menu-open;
+                        Rectangle {
+                            height: 1px;
+                            background: Theme.border;
+                        }
+
+                        for nav in [
+                            { tab: 1, label: root.lang-en ? "Now Playing" : "Đang phát", badge: root.queue-count > 0 ? ("" + root.queue-count) : "" },
+                            { tab: 0, label: root.lang-en ? "Search" : "Tìm kiếm", badge: root.search-results.length > 0 ? ("" + root.search-results.length) : "" },
+                            { tab: 2, label: "Playlist", badge: root.playlist-names.length > 0 ? ("" + root.playlist-names.length) : "" },
+                            { tab: 3, label: root.lang-en ? "Lyrics" : "Lời bài hát", badge: "" },
+                            { tab: 4, label: root.lang-en ? "History" : "Lịch sử", badge: root.history-items.length > 0 ? ("" + root.history-items.length) : "" },
+                            { tab: 5, label: "Audio & EQ", badge: "" },
+                            { tab: 6, label: root.lang-en ? "Settings" : "Cài đặt", badge: "" },
+                        ]: Rectangle {
+                            height: 35px;
+                            border-radius: 8px;
+                            background: root.active-tab == nav.tab
+                                ? Theme.surface-active
+                                : (nav-ta.pressed ? Theme.surface-pressed : nav-ta.has-hover ? Theme.tab-hover : transparent);
+
+                            Rectangle {
+                                visible: root.active-tab == nav.tab;
+                                x: 0px;
+                                y: 8px;
+                                width: 3px;
+                                height: 19px;
+                                border-radius: 1.5px;
+                                background: Theme.accent;
+                            }
+
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 8px;
+                                spacing: 6px;
+
+                                Text {
+                                    horizontal-stretch: 1;
+                                    text: nav.label;
+                                    color: root.active-tab == nav.tab ? Theme.accent : Theme.text-secondary;
+                                    font-size: 12px;
+                                    font-weight: root.active-tab == nav.tab ? 700 : 500;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+
+                                if nav.badge != "": Rectangle {
+                                    width: 26px;
+                                    height: 18px;
+                                    y: 8px;
+                                    border-radius: 9px;
+                                    background: root.active-tab == nav.tab ? Theme.accent : Theme.surface;
+                                    Text {
+                                        text: nav.badge;
+                                        color: root.active-tab == nav.tab ? Theme.accent-fg : Theme.text-muted;
+                                        font-size: 10px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+
+                            nav-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.active-tab = nav.tab;
+                                    root.speed-menu-open = false;
+                                    key-scope.focus();
+                                    if (nav.tab == 3 || (nav.tab == 1 && root.stage-right-tab == 1)) {
+                                        root.ensure-lyrics();
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            vertical-stretch: 1;
+                        }
+
+                        Rectangle {
+                            height: 30px;
+                            border-radius: 8px;
+                            background: mini-btn-ta.pressed ? Theme.surface-pressed : mini-btn-ta.has-hover ? Theme.surface-hover : Theme.surface;
+                            border-width: 1px;
+                            border-color: mini-btn-ta.has-hover ? Theme.accent : Theme.border;
+                            Text {
+                                text: "Miniplayer (Ctrl+M)";
+                                color: mini-btn-ta.has-hover ? Theme.text-primary : Theme.text-muted;
+                                font-size: 11px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            mini-btn-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.toggle-mini-mode(); }
                             }
                         }
                     }
                 }
-            }
-        }
 
-        // Right Column: Search Bar + 3 Tabs
-        VerticalLayout {
-            horizontal-stretch: 1;
-            spacing: 10px;
+                // Right Column: Top Search Bar + Main Stage Card
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 10px;
 
-            // Search Bar + Search Loading Indicator
-            VerticalLayout {
-                spacing: 4px;
+                    // Search Bar + Search Loading Indicator
+                    VerticalLayout {
+                        spacing: 4px;
 
-                HorizontalLayout {
-                    spacing: 8px;
-                    height: 36px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            height: 36px;
 
-                    RoundedInput {
-                        horizontal-stretch: 1;
-                        text <=> root.search-text;
-                        placeholder: root.lang-en
-                            ? "Search songs or paste YouTube / SoundCloud / Spotify link..."
-                            : "Tìm bài hát hoặc dán link YouTube / SoundCloud / Spotify...";
-                        accepted(val) => { root.submit-search(val); }
-                    }
+                            search-input := RoundedInput {
+                                horizontal-stretch: 1;
+                                text <=> root.search-text;
+                                placeholder: root.lang-en
+                                    ? "Search songs or paste YouTube / SoundCloud / Spotify link..."
+                                    : "Tìm bài hát hoặc dán link YouTube / SoundCloud / Spotify...";
+                                changed has-focus => {
+                                    root.search-input-focused = self.has-focus;
+                                }
+                                accepted(val) => {
+                                    root.submit-search(val);
+                                    key-scope.focus();
+                                }
+                            }
 
                     Rectangle {
                         width: 44px;
@@ -724,92 +1173,10 @@ export component AppWindow inherits Window {
                         accent: true;
                         clicked => { root.submit-search(root.search-text); }
                     }
-
-                    // Settings Button
-                    Rectangle {
-                        width: 36px;
-                        height: 36px;
-                        border-radius: 8px;
-                        background: gear-ta.pressed ? Theme.surface-pressed : gear-ta.has-hover ? Theme.surface-hover : Theme.card;
-                        border-width: 1px;
-                        border-color: gear-ta.has-hover ? Theme.accent : Theme.input-border;
-
-                        Path {
-                            width: 18px;
-                            height: 18px;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                            viewbox-width: 24;
-                            viewbox-height: 24;
-                            fill: gear-ta.has-hover ? Theme.text-primary : Theme.text-secondary;
-                            commands: "M 19.14 12.94 C 19.18 12.64 19.2 12.32 19.2 12 C 19.2 11.68 19.18 11.36 19.13 11.06 L 21.16 9.48 C 21.34 9.34 21.39 9.07 21.28 8.87 L 19.36 5.55 C 19.24 5.33 18.99 5.26 18.77 5.33 L 16.38 6.29 C 15.88 5.91 15.35 5.59 14.76 5.35 L 14.4 2.81 C 14.36 2.57 14.16 2.4 13.92 2.4 H 10.08 C 9.84 2.4 9.64 2.57 9.6 2.81 L 9.24 5.35 C 8.65 5.59 8.12 5.92 7.62 6.29 L 5.23 5.33 C 5.01 5.25 4.76 5.33 4.64 5.55 L 2.72 8.87 C 2.6 9.08 2.66 9.34 2.84 9.48 L 4.87 11.06 C 4.82 11.36 4.8 11.69 4.8 12 C 4.8 12.31 4.82 12.64 4.87 12.94 L 2.84 14.52 C 2.66 14.66 2.61 14.93 2.72 15.13 L 4.64 18.45 C 4.76 18.67 5.01 18.74 5.23 18.67 L 7.62 17.71 C 8.12 18.09 8.65 18.41 9.24 18.65 L 9.6 21.19 C 9.64 21.43 9.84 21.6 10.08 21.6 H 13.92 C 14.16 21.6 14.36 21.43 14.4 21.19 L 14.76 18.65 C 15.35 18.41 15.88 18.09 16.38 17.71 L 18.77 18.67 C 18.99 18.75 19.24 18.67 19.36 18.45 L 21.28 15.13 C 21.4 14.92 21.34 14.66 21.16 14.52 L 19.14 12.94 Z";
-                        }
-
-                        Rectangle {
-                            width: 6px;
-                            height: 6px;
-                            border-radius: 3px;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                            background: gear-ta.pressed ? Theme.surface-pressed : gear-ta.has-hover ? Theme.surface-hover : Theme.card;
-                        }
-
-                        gear-ta := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => {
-                                root.speed-menu-open = false;
-                                root.settings-open = true;
-                            }
-                        }
-                    }
                 }
 
                 LoadingBar {
                     active: root.is-searching;
-                }
-            }
-
-            // Three Smooth Tabs
-            HorizontalLayout {
-                height: 32px;
-                spacing: 6px;
-
-                for tab[idx] in [
-                    (root.lang-en ? "Results (" : "Kết quả (") + root.search-results.length + ")",
-                    (root.lang-en ? "Queue (" : "Hàng đợi (") + root.queue-count + ")",
-                    "Playlist (" + root.playlist-names.length + ")"
-                ]: Rectangle {
-                    horizontal-stretch: 1;
-                    border-radius: 8px;
-                    background: root.active-tab == idx ? Theme.card : (t-ta.has-hover ? Theme.tab-hover : transparent);
-
-                    Text {
-                        x: 6px;
-                        width: parent.width - 12px;
-                        height: parent.height;
-                        text: tab;
-                        color: root.active-tab == idx ? Theme.text-primary : Theme.text-muted;
-                        font-size: 12px;
-                        font-weight: root.active-tab == idx ? 700 : 500;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                        overflow: elide;
-                    }
-
-                    Rectangle {
-                        visible: root.active-tab == idx;
-                        y: parent.height - 2px;
-                        x: 12px;
-                        width: parent.width - 24px;
-                        height: 2px;
-                        border-radius: 1px;
-                        background: Theme.accent;
-                    }
-
-                    t-ta := TouchArea {
-                        mouse-cursor: pointer;
-                        clicked => { root.active-tab = idx; }
-                    }
                 }
             }
 
@@ -990,10 +1357,161 @@ export component AppWindow inherits Window {
                     }
                 }
 
-                // Tab 1: Queue
-                if root.active-tab == 1: VerticalLayout {
-                    padding: 10px;
-                    spacing: 8px;
+                // Tab 1: YouTube Music Split Stage (Left Artwork + Right Queue/Lyrics)
+                if root.active-tab == 1: HorizontalLayout {
+                    padding: 12px;
+                    spacing: 14px;
+
+                    // Left Stage Column: Large 16:9 Artwork + Track Title
+                    art-col := Rectangle {
+                        horizontal-stretch: 52;
+                        min-width: 240px;
+                        clip: true;
+
+                        property <length> art-h: Math.clamp(
+                            Math.min((art-col.width - 8px) * 9 / 16, art-col.height - 84px),
+                            130px,
+                            360px
+                        );
+                        property <length> art-w: self.art-h * 16 / 9;
+                        property <length> group-top: Math.max(0px, (art-col.height - (self.art-h + 56px)) / 2);
+
+                        Rectangle {
+                            x: (parent.width - self.width) / 2;
+                            y: art-col.group-top;
+                            width: art-col.art-w;
+                            height: art-col.art-h;
+                            border-radius: 10px;
+                            background: Theme.thumb-bg;
+                            border-width: 1px;
+                            border-color: Theme.border;
+                            clip: true;
+
+                            if root.has-thumbnail: Image {
+                                source: root.thumbnail;
+                                width: parent.width;
+                                height: parent.height;
+                                image-fit: cover;
+                            }
+
+                            if !root.has-thumbnail: Path {
+                                width: 56px;
+                                height: 56px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                fill: Theme.thumb-icon;
+                                commands: "M 12 3 V 14.5 C 11.2 14.1 10.3 13.9 9.4 14.1 C 7.5 14.5 6.4 16.1 6.8 17.8 C 7.2 19.5 9 20.5 10.9 20.1 C 12.6 19.7 13.8 18.2 13.8 16.4 V 8.2 L 19 6.9 V 12.5 C 18.2 12.1 17.3 11.9 16.4 12.1 C 14.5 12.5 13.4 14.1 13.8 15.8 C 14.2 17.5 16 18.5 17.9 18.1 C 19.6 17.7 20.8 16.2 20.8 14.4 V 3 Z";
+                            }
+                        }
+
+                        VerticalLayout {
+                            x: 0px;
+                            y: art-col.group-top + art-col.art-h + 12px;
+                            width: parent.width;
+                            spacing: 4px;
+
+                            Text {
+                                text: root.now-title;
+                                color: Theme.text-primary;
+                                font-size: 16px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                overflow: elide;
+                            }
+
+                            Text {
+                                text: root.status-text;
+                                color: Theme.text-secondary;
+                                font-size: 12px;
+                                horizontal-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                    }
+
+                    // Right Stage Column: Up Next (Queue) | Lyrics
+                    Rectangle {
+                        horizontal-stretch: 48;
+                        min-width: 280px;
+                        background: Theme.bg;
+                        border-radius: 8px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        clip: true;
+
+                        VerticalLayout {
+                            spacing: 0px;
+
+                            // Top 2-Tab Bar (Up Next | Lyrics)
+                            HorizontalLayout {
+                                height: 38px;
+                                padding-left: 8px;
+                                padding-right: 8px;
+                                spacing: 4px;
+
+                                for st-tab[sidx] in [
+                                    (root.lang-en ? "UP NEXT (" : "TIẾP THEO (") + root.queue-count + ")",
+                                    root.lang-en ? "LYRICS" : "LỜI NHẠC",
+                                ]: Rectangle {
+                                    horizontal-stretch: 1;
+                                    background: transparent;
+
+                                    Text {
+                                        text: st-tab;
+                                        color: root.stage-right-tab == sidx ? Theme.text-primary : Theme.text-muted;
+                                        font-size: 11px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+
+                                    Rectangle {
+                                        visible: root.stage-right-tab == sidx;
+                                        y: parent.height - 2px;
+                                        x: 12px;
+                                        width: parent.width - 24px;
+                                        height: 2px;
+                                        background: Theme.accent;
+                                    }
+
+                                    st-tab-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => {
+                                            root.stage-right-tab = sidx;
+                                            key-scope.focus();
+                                            if (sidx == 1) {
+                                                root.ensure-lyrics();
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                height: 1px;
+                                background: Theme.border;
+                            }
+
+                            if root.stage-right-tab == 1: LyricsPanel {
+                                vertical-stretch: 1;
+                                lang-en: root.lang-en;
+                                lines: root.lyrics-lines;
+                                mode: root.lyrics-mode;
+                                active-index: root.lyrics-active-index;
+                                query <=> root.lyrics-query;
+                                auto-scroll <=> root.lyrics-auto-scroll;
+                                search(q) => { root.search-lyrics(q); }
+                                seek-line(i) => { root.seek-lyric(i); }
+                                focus-changed(f) => { root.lyrics-input-focused = f; }
+                            }
+
+                            if root.stage-right-tab == 0: VerticalLayout {
+                                vertical-stretch: 1;
+                                padding: 10px;
+                                spacing: 8px;
 
                     HorizontalLayout {
                         height: 28px;
@@ -1267,6 +1785,9 @@ export component AppWindow inherits Window {
                             }
                         }
                     }
+                            }
+                        }
+                    }
                 }
 
                 // Tab 2: Saved Playlists & Import/Export
@@ -1278,13 +1799,19 @@ export component AppWindow inherits Window {
                         height: 36px;
                         spacing: 8px;
 
-                        RoundedInput {
+                        pl-input := RoundedInput {
                             horizontal-stretch: 1;
                             text <=> root.playlist-name-input;
                             placeholder: root.lang-en
                                 ? "Playlist name to save Queue..."
                                 : "Tên playlist để lưu Queue...";
-                            accepted(val) => { root.save-playlist(val); }
+                            changed has-focus => {
+                                root.playlist-input-focused = self.has-focus;
+                            }
+                            accepted(val) => {
+                                root.save-playlist(val);
+                                key-scope.focus();
+                            }
                         }
 
                         ActionPill {
@@ -1426,12 +1953,1494 @@ export component AppWindow inherits Window {
                         }
                     }
                 }
+
+                // Tab 3: Lyrics (LRCLib Synced Lyrics)
+                if root.active-tab == 3: LyricsPanel {
+                    lang-en: root.lang-en;
+                    lines: root.lyrics-lines;
+                    mode: root.lyrics-mode;
+                    active-index: root.lyrics-active-index;
+                    query <=> root.lyrics-query;
+                    auto-scroll <=> root.lyrics-auto-scroll;
+                    search(q) => { root.search-lyrics(q); }
+                    seek-line(i) => { root.seek-lyric(i); }
+                    focus-changed(f) => { root.lyrics-input-focused = f; }
+                }
+
+                // Tab 4: Playback History (last 50 tracks)
+                if root.active-tab == 4: VerticalLayout {
+                    padding: 10px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        height: 28px;
+                        spacing: 8px;
+
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.lang-en
+                                ? "Recent 50 played tracks — double-click to play"
+                                : "50 bài nghe gần nhất — bấm đúp để phát lại";
+                            color: Theme.text-subtle;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        ActionPill {
+                            width: 98px;
+                            height: 26px;
+                            label: root.lang-en ? "Clear History" : "Xóa lịch sử";
+                            clicked => { root.clear-history(); }
+                        }
+                    }
+
+                    if root.history-items.length == 0: Rectangle {
+                        vertical-stretch: 1;
+                        Text {
+                            text: root.lang-en
+                                ? "No playback history yet"
+                                : "Chưa có lịch sử phát nào";
+                            color: Theme.text-dim;
+                            font-size: 13px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    if root.history-items.length > 0: DarkScrollView {
+                        vertical-stretch: 1;
+                        content-height: root.history-items.length * 54px;
+
+                        for item[i] in root.history-items: Rectangle {
+                            x: 0px;
+                            y: i * 54px;
+                            width: parent.viewport-width;
+                            height: 50px;
+                            border-radius: 8px;
+                            background: (h-ta.has-hover || h-add-btn.has-hover || h-pl-btn.has-hover) ? Theme.row-hover : transparent;
+
+                            h-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                double-clicked => { root.play-history-item(i); }
+                            }
+
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 8px;
+                                spacing: 8px;
+
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    alignment: center;
+                                    spacing: 2px;
+
+                                    Text {
+                                        text: (i + 1) + ". " + item.title;
+                                        color: Theme.text-primary;
+                                        font-size: 12px;
+                                        font-weight: 600;
+                                        overflow: elide;
+                                    }
+
+                                    if item.meta != "": Text {
+                                        text: item.meta;
+                                        color: Theme.text-muted;
+                                        font-size: 10px;
+                                        overflow: elide;
+                                    }
+                                }
+
+                                h-add-btn := Rectangle {
+                                    width: 34px;
+                                    height: 28px;
+                                    y: 11px;
+                                    border-radius: 6px;
+                                    background: h-add-ta.pressed ? Theme.accent-pressed : h-add-ta.has-hover ? Theme.accent : Theme.btn-icon-bg;
+                                    property <bool> has-hover: h-add-ta.has-hover;
+                                    Text {
+                                        text: "+Q";
+                                        color: h-add-ta.has-hover ? Theme.accent-fg : Theme.text-btn;
+                                        font-size: 11px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                    h-add-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.add-history-item(i); }
+                                    }
+                                }
+
+                                h-pl-btn := Rectangle {
+                                    width: 34px;
+                                    height: 28px;
+                                    y: 11px;
+                                    border-radius: 6px;
+                                    background: h-pl-ta.pressed ? Theme.btn-icon-pressed : h-pl-ta.has-hover ? Theme.accent : Theme.btn-icon-bg;
+                                    property <bool> has-hover: h-pl-ta.has-hover;
+                                    Text {
+                                        text: "+PL";
+                                        color: h-pl-ta.has-hover ? Theme.accent-fg : Theme.text-btn;
+                                        font-size: 10px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                    h-pl-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.open-pl-picker-history(i); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Tab 5: Audio / EQ
+                if root.active-tab == 5: audio-sv := DarkScrollView {
+                    interactive: false;
+                    content-height: audio-col.preferred-height;
+
+                    audio-col := VerticalLayout {
+                        width: audio-sv.viewport-width;
+                        padding: 14px;
+                        spacing: 12px;
+
+                        // Header + Reset
+                        HorizontalLayout {
+                            height: 28px;
+                            spacing: 8px;
+
+                            Text {
+                                horizontal-stretch: 1;
+                                text: root.eq-preset-idx == -1
+                                    ? (root.lang-en ? "Audio & EQ (Custom)" : "Audio & EQ (Tùy chỉnh)")
+                                    : "Audio & EQ";
+                                color: Theme.text-primary;
+                                font-size: 15px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+
+                            ActionPill {
+                                width: 72px;
+                                height: 26px;
+                                y: 1px;
+                                label: root.lang-en ? "Reset" : "Đặt lại";
+                                clicked => { root.reset-eq(); }
+                            }
+                        }
+
+                        // EQ Presets (2 rows so 880px never clips)
+                        VerticalLayout {
+                            spacing: 6px;
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                for pr in [
+                                    { idx: 0, label: "Flat" },
+                                    { idx: 1, label: "Bass Boost" },
+                                    { idx: 2, label: "Vocal" },
+                                    { idx: 3, label: "Rock" },
+                                ]: ActionPill {
+                                    horizontal-stretch: 1;
+                                    height: 28px;
+                                    label: pr.label;
+                                    active: root.eq-preset-idx == pr.idx;
+                                    clicked => { root.select-eq-preset(pr.idx); }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                for pr in [
+                                    { idx: 4, label: "Pop" },
+                                    { idx: 5, label: "Classical" },
+                                    { idx: 6, label: "Electronic" },
+                                ]: ActionPill {
+                                    horizontal-stretch: 1;
+                                    height: 28px;
+                                    label: pr.label;
+                                    active: root.eq-preset-idx == pr.idx;
+                                    clicked => { root.select-eq-preset(pr.idx); }
+                                }
+                            }
+                        }
+
+                        // 10-Band Vertical Equalizer
+                        Rectangle {
+                            height: 174px;
+                            border-radius: 8px;
+                            background: Theme.surface;
+
+                            HorizontalLayout {
+                                padding: 8px;
+                                spacing: 4px;
+
+                                for freq[i] in ["32Hz", "64Hz", "125Hz", "250Hz", "500Hz", "1kHz", "2kHz", "4kHz", "8kHz", "16kHz"]: VerticalEqSlider {
+                                    horizontal-stretch: 1;
+                                    label: freq;
+                                    value: root.eq-bands[i];
+                                    changed(v) => { root.set-eq-band(i, v); }
+                                    committed(_) => { root.commit-eq(); }
+                                }
+                            }
+                        }
+
+                        // Pitch & Loudnorm Row
+                        HorizontalLayout {
+                            spacing: 10px;
+
+                            Rectangle {
+                                horizontal-stretch: 1;
+                                height: 68px;
+                                border-radius: 8px;
+                                background: Theme.surface;
+
+                                VerticalLayout {
+                                    padding: 10px;
+                                    spacing: 6px;
+
+                                    Text {
+                                        text: root.lang-en ? "Pitch (Semitones)" : "Cao độ (Bán cung)";
+                                        color: Theme.text-secondary;
+                                        font-size: 11px;
+                                        font-weight: 600;
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        height: 28px;
+
+                                        ActionPill {
+                                            width: 34px;
+                                            height: 28px;
+                                            label: "-";
+                                            clicked => { root.set-pitch(root.pitch-semitones - 1); }
+                                        }
+
+                                        Text {
+                                            horizontal-stretch: 1;
+                                            text: (root.pitch-semitones > 0 ? "+" : "") + root.pitch-semitones + " st";
+                                            color: root.pitch-semitones != 0 ? Theme.accent : Theme.text-primary;
+                                            font-size: 12px;
+                                            font-weight: 700;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+
+                                        ActionPill {
+                                            width: 34px;
+                                            height: 28px;
+                                            label: "+";
+                                            clicked => { root.set-pitch(root.pitch-semitones + 1); }
+                                        }
+
+                                        ActionPill {
+                                            width: 34px;
+                                            height: 28px;
+                                            label: "0";
+                                            active: root.pitch-semitones == 0;
+                                            clicked => { root.set-pitch(0); }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                horizontal-stretch: 1;
+                                height: 68px;
+                                border-radius: 8px;
+                                background: Theme.surface;
+
+                                VerticalLayout {
+                                    padding: 10px;
+                                    spacing: 6px;
+
+                                    Text {
+                                        text: root.lang-en ? "Loudness Normalization" : "Cân bằng âm lượng";
+                                        color: Theme.text-secondary;
+                                        font-size: 11px;
+                                        font-weight: 600;
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        height: 28px;
+
+                                        Text {
+                                            horizontal-stretch: 1;
+                                            text: "dynaudnorm";
+                                            color: Theme.text-muted;
+                                            font-size: 11px;
+                                            vertical-alignment: center;
+                                        }
+
+                                        ActionPill {
+                                            width: 64px;
+                                            height: 28px;
+                                            label: root.loudnorm ? (root.lang-en ? "On" : "Bật") : (root.lang-en ? "Off" : "Tắt");
+                                            active: root.loudnorm;
+                                            clicked => { root.set-loudnorm(!root.loudnorm); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Sleep Timer & A-B Loop Row
+                        HorizontalLayout {
+                            spacing: 10px;
+
+                            Rectangle {
+                                horizontal-stretch: 1;
+                                height: 74px;
+                                border-radius: 8px;
+                                background: Theme.surface;
+
+                                VerticalLayout {
+                                    padding: 10px;
+                                    spacing: 6px;
+
+                                    HorizontalLayout {
+                                        Text {
+                                            horizontal-stretch: 1;
+                                            text: root.lang-en ? "Sleep Timer" : "Hẹn giờ tắt";
+                                            color: Theme.text-secondary;
+                                            font-size: 11px;
+                                            font-weight: 600;
+                                        }
+                                        Text {
+                                            text: root.sleep-mode == 5
+                                                ? (root.lang-en ? "End of track" : "Hết bài này")
+                                                : root.sleep-countdown;
+                                            color: Theme.accent;
+                                            font-size: 11px;
+                                            font-weight: 700;
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 4px;
+                                        height: 28px;
+
+                                        for sm in [
+                                            { mode: 0, label: root.lang-en ? "Off" : "Tắt" },
+                                            { mode: 1, label: "15m" },
+                                            { mode: 2, label: "30m" },
+                                            { mode: 3, label: "45m" },
+                                            { mode: 4, label: "60m" },
+                                            { mode: 5, label: root.lang-en ? "End" : "Hết" },
+                                        ]: ActionPill {
+                                            horizontal-stretch: 1;
+                                            height: 28px;
+                                            label: sm.label;
+                                            active: root.sleep-mode == sm.mode;
+                                            clicked => { root.set-sleep-timer(sm.mode); }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                width: 210px;
+                                height: 74px;
+                                border-radius: 8px;
+                                background: Theme.surface;
+
+                                VerticalLayout {
+                                    padding: 10px;
+                                    spacing: 6px;
+
+                                    HorizontalLayout {
+                                        Text {
+                                            horizontal-stretch: 1;
+                                            text: "A-B Loop";
+                                            color: Theme.text-secondary;
+                                            font-size: 11px;
+                                            font-weight: 600;
+                                        }
+                                        Text {
+                                            text: root.ab-loop-text;
+                                            color: Theme.accent;
+                                            font-size: 11px;
+                                            font-weight: 700;
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        height: 28px;
+
+                                        ActionPill {
+                                            horizontal-stretch: 1;
+                                            height: 28px;
+                                            label: root.ab-loop-state == 0
+                                                ? (root.lang-en ? "Set A" : "Đặt A")
+                                                : root.ab-loop-state == 1
+                                                    ? (root.lang-en ? "Set B" : "Đặt B")
+                                                    : "A-B On";
+                                            active: root.ab-loop-state > 0;
+                                            clicked => { root.toggle-ab-loop(); }
+                                        }
+
+                                        ActionPill {
+                                            width: 56px;
+                                            height: 28px;
+                                            label: root.lang-en ? "Clear" : "Xóa";
+                                            clicked => { root.clear-ab-loop(); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Output Device Selector
+                        Rectangle {
+                            border-radius: 8px;
+                            background: Theme.surface;
+
+                            VerticalLayout {
+                                padding: 10px;
+                                spacing: 6px;
+
+                                HorizontalLayout {
+                                    height: 24px;
+                                    spacing: 8px;
+
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: root.lang-en ? "Output Device" : "Thiết bị phát (Loa / Tai nghe)";
+                                        color: Theme.text-secondary;
+                                        font-size: 11px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+
+                                    ActionPill {
+                                        width: 68px;
+                                        height: 24px;
+                                        label: root.lang-en ? "Refresh" : "Làm mới";
+                                        clicked => { root.refresh-audio-devices(); }
+                                    }
+                                }
+
+                                if root.audio-devices.length == 0: Text {
+                                    text: root.lang-en ? "Using system default device (auto)" : "Đang dùng thiết bị mặc định hệ thống (auto)";
+                                    color: Theme.text-muted;
+                                    font-size: 11px;
+                                }
+
+                                for dev[didx] in root.audio-devices: Rectangle {
+                                    height: 30px;
+                                    border-radius: 6px;
+                                    background: root.selected-audio-device == didx
+                                        ? Theme.surface-active
+                                        : (dev-ta.pressed ? Theme.surface-pressed : dev-ta.has-hover ? Theme.surface-hover : transparent);
+
+                                    Text {
+                                        x: 10px;
+                                        width: parent.width - 20px;
+                                        height: parent.height;
+                                        text: dev;
+                                        color: root.selected-audio-device == didx ? Theme.accent : Theme.text-primary;
+                                        font-size: 11px;
+                                        font-weight: root.selected-audio-device == didx ? 700 : 500;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+
+                                    dev-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.select-audio-device(didx); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Tab 6: Settings
+                if root.active-tab == 6: settings-sv := DarkScrollView {
+                    content-height: settings-col.preferred-height;
+
+                    settings-col := VerticalLayout {
+                        width: settings-sv.viewport-width;
+                        padding: 14px;
+                        spacing: 14px;
+
+                        Text {
+                            text: root.lang-en ? "Settings" : "Cài đặt";
+                            color: Theme.text-primary;
+                            font-size: 15px;
+                            font-weight: 700;
+                        }
+
+                        // Theme Presets (6 themes in 3x2 grid)
+                        VerticalLayout {
+                            spacing: 6px;
+
+                            Text {
+                                text: root.lang-en ? "Theme Preset" : "Chủ đề giao diện";
+                                color: Theme.text-secondary;
+                                font-size: 11px;
+                                font-weight: 600;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+
+                                ActionPill {
+                                    horizontal-stretch: 1;
+                                    height: 30px;
+                                    label: root.lang-en ? "Dark" : "Tối";
+                                    active: root.theme-id == 0;
+                                    clicked => { root.set-theme-id(0); }
+                                }
+
+                                ActionPill {
+                                    horizontal-stretch: 1;
+                                    height: 30px;
+                                    label: root.lang-en ? "Light" : "Sáng";
+                                    active: root.theme-id == 1;
+                                    clicked => { root.set-theme-id(1); }
+                                }
+
+                                ActionPill {
+                                    horizontal-stretch: 1;
+                                    height: 30px;
+                                    label: "OLED Black";
+                                    active: root.theme-id == 2;
+                                    clicked => { root.set-theme-id(2); }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+
+                                ActionPill {
+                                    horizontal-stretch: 1;
+                                    height: 30px;
+                                    label: "Midnight Navy";
+                                    active: root.theme-id == 3;
+                                    clicked => { root.set-theme-id(3); }
+                                }
+
+                                ActionPill {
+                                    horizontal-stretch: 1;
+                                    height: 30px;
+                                    label: "Nord Arctic";
+                                    active: root.theme-id == 4;
+                                    clicked => { root.set-theme-id(4); }
+                                }
+
+                                ActionPill {
+                                    horizontal-stretch: 1;
+                                    height: 30px;
+                                    label: "Rosé Pine";
+                                    active: root.theme-id == 5;
+                                    clicked => { root.set-theme-id(5); }
+                                }
+                            }
+                        }
+
+                        // Language Toggle
+                        VerticalLayout {
+                            spacing: 6px;
+
+                            Text {
+                                text: root.lang-en ? "Language" : "Ngôn ngữ";
+                                color: Theme.text-secondary;
+                                font-size: 11px;
+                                font-weight: 600;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+
+                                ActionPill {
+                                    horizontal-stretch: 1;
+                                    height: 30px;
+                                    label: "Tiếng Việt";
+                                    active: !root.lang-en;
+                                    clicked => { root.set-lang-en(false); }
+                                }
+
+                                ActionPill {
+                                    horizontal-stretch: 1;
+                                    height: 30px;
+                                    label: "English";
+                                    active: root.lang-en;
+                                    clicked => { root.set-lang-en(true); }
+                                }
+                            }
+                        }
+
+                        // V4 Feature Toggles (persisted in settings.json)
+                        VerticalLayout {
+                            spacing: 8px;
+
+                            Text {
+                                text: root.lang-en ? "Playback & Integration" : "Phát nhạc & Tích hợp";
+                                color: Theme.text-secondary;
+                                font-size: 11px;
+                                font-weight: 600;
+                            }
+
+                            Rectangle {
+                                height: 42px;
+                                border-radius: 8px;
+                                background: Theme.surface;
+                                HorizontalLayout {
+                                    padding-left: 12px;
+                                    padding-right: 10px;
+                                    spacing: 8px;
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: root.lang-en ? "Resume queue & position on startup" : "Khôi phục hàng đợi & vị trí khi mở app";
+                                        color: Theme.text-primary;
+                                        font-size: 12px;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+                                    ActionPill {
+                                        width: 56px;
+                                        height: 26px;
+                                        y: 8px;
+                                        label: root.resume-on-startup ? (root.lang-en ? "On" : "Bật") : (root.lang-en ? "Off" : "Tắt");
+                                        active: root.resume-on-startup;
+                                        clicked => { root.set-resume-on-startup(!root.resume-on-startup); }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                height: 42px;
+                                border-radius: 8px;
+                                background: Theme.surface;
+                                HorizontalLayout {
+                                    padding-left: 12px;
+                                    padding-right: 10px;
+                                    spacing: 8px;
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: root.lang-en ? "Volume normalization (Loudnorm)" : "Cân bằng âm lượng (Loudnorm)";
+                                        color: Theme.text-primary;
+                                        font-size: 12px;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+                                    ActionPill {
+                                        width: 56px;
+                                        height: 26px;
+                                        y: 8px;
+                                        label: root.loudnorm ? (root.lang-en ? "On" : "Bật") : (root.lang-en ? "Off" : "Tắt");
+                                        active: root.loudnorm;
+                                        clicked => { root.set-loudnorm(!root.loudnorm); }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                border-radius: 8px;
+                                background: Theme.surface;
+                                VerticalLayout {
+                                    padding-left: 12px;
+                                    padding-right: 10px;
+                                    padding-top: 8px;
+                                    padding-bottom: 10px;
+                                    spacing: 8px;
+
+                                    HorizontalLayout {
+                                        height: 26px;
+                                        spacing: 8px;
+                                        Text {
+                                            horizontal-stretch: 1;
+                                            text: "Discord Rich Presence";
+                                            color: Theme.text-primary;
+                                            font-size: 12px;
+                                            vertical-alignment: center;
+                                            overflow: elide;
+                                        }
+                                        ActionPill {
+                                            width: 56px;
+                                            height: 26px;
+                                            label: root.discord-rpc ? (root.lang-en ? "On" : "Bật") : (root.lang-en ? "Off" : "Tắt");
+                                            active: root.discord-rpc;
+                                            clicked => { root.set-discord-rpc(!root.discord-rpc); }
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        height: 32px;
+                                        spacing: 6px;
+                                        discord-id-input := RoundedInput {
+                                            horizontal-stretch: 1;
+                                            height: 32px;
+                                            text <=> root.discord-client-id;
+                                            placeholder: root.lang-en ? "Discord App Client ID (digits)..." : "Discord App Client ID (chỉ số)...";
+                                            changed has-focus => {
+                                                root.discord-id-focused = self.has-focus;
+                                            }
+                                            accepted(val) => {
+                                                root.set-discord-client-id(val);
+                                                key-scope.focus();
+                                            }
+                                        }
+                                        ActionPill {
+                                            width: 60px;
+                                            height: 32px;
+                                            label: root.lang-en ? "Save" : "Lưu";
+                                            clicked => {
+                                                root.set-discord-client-id(root.discord-client-id);
+                                                key-scope.focus();
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // YouTube Cookies
+                        VerticalLayout {
+                            spacing: 8px;
+
+                            Text {
+                                text: root.lang-en ? "YouTube Cookies (anti-bot sign-in)" : "YouTube Cookies (khi bị hỏi đăng nhập)";
+                                color: Theme.text-secondary;
+                                font-size: 11px;
+                                font-weight: 600;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+
+                                for cb[cidx] in [
+                                    root.lang-en ? "Off" : "Tắt",
+                                    "Firefox",
+                                    "Edge",
+                                    "Chrome",
+                                    "Brave",
+                                ]: ActionPill {
+                                    horizontal-stretch: 1;
+                                    height: 30px;
+                                    label: cb;
+                                    active: root.cookies-browser == cidx;
+                                    clicked => { root.set-cookies-browser(cidx); }
+                                }
+                            }
+
+                            Rectangle {
+                                height: 42px;
+                                border-radius: 8px;
+                                background: Theme.surface;
+
+                                HorizontalLayout {
+                                    padding-left: 12px;
+                                    padding-right: 10px;
+                                    spacing: 8px;
+
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: root.has-cookies-file
+                                            ? (root.lang-en ? "cookies.txt: Installed" : "cookies.txt: Đã nạp")
+                                            : (root.lang-en ? "cookies.txt: Not set" : "cookies.txt: Chưa có");
+                                        color: root.has-cookies-file ? Theme.accent : Theme.text-primary;
+                                        font-size: 12px;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+
+                                    if root.has-cookies-file: ActionPill {
+                                        width: 56px;
+                                        height: 26px;
+                                        y: 8px;
+                                        label: root.lang-en ? "Clear" : "Xóa";
+                                        clicked => { root.clear-cookies-file(); }
+                                    }
+
+                                    ActionPill {
+                                        width: 96px;
+                                        height: 26px;
+                                        y: 8px;
+                                        label: root.lang-en ? "Import .txt" : "Nhập .txt";
+                                        clicked => { root.import-cookies-file(); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        }
+
+            // Full-Width Bottom Player Bar (YouTube Music style)
+            Rectangle {
+                height: 78px;
+                background: Theme.card;
+
+                Rectangle {
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width;
+                    height: 1px;
+                    background: Theme.border;
+                }
+
+                // Edge-to-edge Seek Bar + Loading Indicator along top edge
+                seek-bar := SlimSlider {
+                    x: 0px;
+                    y: -7px;
+                    width: parent.width;
+                    value <=> root.pos-secs;
+                    maximum: Math.max(1, root.dur-secs);
+                    enabled: root.dur-secs > 0;
+                    preview(v) => { root.seek-preview(v); }
+                    committed(v) => { root.seek-commit(v); }
+                    canceled => { root.seek-cancel(); }
+                }
+
+                if root.is-loading-track: LoadingBar {
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width;
+                    active: true;
+                }
+
+                HorizontalLayout {
+                    y: 10px;
+                    height: 64px;
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: 12px;
+
+                    // Left: Compact Thumbnail + Title / Status (click opens Now Playing stage)
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        min-width: 0px;
+                        background: transparent;
+
+                        bar-art-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.active-tab = 1;
+                                root.stage-right-tab = 0;
+                                root.speed-menu-open = false;
+                                key-scope.focus();
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 10px;
+
+                            Rectangle {
+                                width: 44px;
+                                height: 44px;
+                                y: 10px;
+                                border-radius: 6px;
+                                background: Theme.thumb-bg;
+                                clip: true;
+
+                                if root.has-thumbnail: Image {
+                                    source: root.thumbnail;
+                                    width: parent.width;
+                                    height: parent.height;
+                                    image-fit: cover;
+                                }
+
+                                if !root.has-thumbnail: Path {
+                                    width: 22px;
+                                    height: 22px;
+                                    x: (parent.width - self.width) / 2;
+                                    y: (parent.height - self.height) / 2;
+                                    viewbox-width: 24;
+                                    viewbox-height: 24;
+                                    fill: Theme.thumb-icon;
+                                    commands: "M 12 3 V 14.5 C 11.2 14.1 10.3 13.9 9.4 14.1 C 7.5 14.5 6.4 16.1 6.8 17.8 C 7.2 19.5 9 20.5 10.9 20.1 C 12.6 19.7 13.8 18.2 13.8 16.4 V 8.2 L 19 6.9 V 12.5 C 18.2 12.1 17.3 11.9 16.4 12.1 C 14.5 12.5 13.4 14.1 13.8 15.8 C 14.2 17.5 16 18.5 17.9 18.1 C 19.6 17.7 20.8 16.2 20.8 14.4 V 3 Z";
+                                }
+                            }
+
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                min-width: 0px;
+                                alignment: center;
+                                spacing: 2px;
+
+                                Text {
+                                    text: root.now-title;
+                                    color: Theme.text-primary;
+                                    font-size: 13px;
+                                    font-weight: 700;
+                                    overflow: elide;
+                                }
+
+                                Text {
+                                    text: root.status-text;
+                                    color: Theme.text-secondary;
+                                    font-size: 11px;
+                                    overflow: elide;
+                                }
+                            }
+                        }
+                    }
+
+                    // Center: Transport Buttons + Timestamps
+                    HorizontalLayout {
+                        width: 224px;
+                        alignment: center;
+                        spacing: 8px;
+
+                        Rectangle {
+                            width: 34px;
+                            height: 34px;
+                            y: 15px;
+                            border-radius: 8px;
+                            background: prev-ta.has-hover ? Theme.surface-hover : transparent;
+                            Path {
+                                width: 18px;
+                                height: 18px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                fill: Theme.text-btn;
+                                commands: "M 6 6 H 8.5 V 18 H 6 Z M 18 6 L 9.5 12 L 18 18 Z";
+                            }
+                            prev-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.prev-track();
+                                    key-scope.focus();
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 40px;
+                            height: 40px;
+                            y: 12px;
+                            border-radius: 20px;
+                            background: pp-ta.pressed ? Theme.accent-pressed : pp-ta.has-hover ? Theme.accent-hover : Theme.accent;
+
+                            if root.is-playing: Path {
+                                width: 18px;
+                                height: 18px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                fill: Theme.accent-fg;
+                                commands: "M 6 5 H 10 V 19 H 6 Z M 14 5 H 18 V 19 H 14 Z";
+                            }
+
+                            if !root.is-playing: Path {
+                                width: 18px;
+                                height: 18px;
+                                x: (parent.width - self.width) / 2 + 1px;
+                                y: (parent.height - self.height) / 2;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                fill: Theme.accent-fg;
+                                commands: "M 8 5 L 19 12 L 8 19 Z";
+                            }
+
+                            pp-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.toggle-pause();
+                                    key-scope.focus();
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 34px;
+                            height: 34px;
+                            y: 15px;
+                            border-radius: 8px;
+                            background: next-ta.has-hover ? Theme.surface-hover : transparent;
+                            Path {
+                                width: 18px;
+                                height: 18px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                fill: Theme.text-btn;
+                                commands: "M 6 6 L 14.5 12 L 6 18 Z M 15.5 6 H 18 V 18 H 15.5 Z";
+                            }
+                            next-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.next-track();
+                                    key-scope.focus();
+                                }
+                            }
+                        }
+
+                        Text {
+                            width: 82px;
+                            text: root.pos-text + " / " + root.dur-text;
+                            color: Theme.text-secondary;
+                            font-size: 11px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    // Right: Shuffle, Loop/Auto, Speed, A-B Loop, Volume
+                    HorizontalLayout {
+                        width: 336px;
+                        spacing: 6px;
+
+                        Rectangle {
+                            width: 32px;
+                            height: 30px;
+                            y: 17px;
+                            border-radius: 8px;
+                            background: shuf-ta.has-hover ? Theme.surface-hover : transparent;
+                            Path {
+                                width: 17px;
+                                height: 17px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                fill: root.shuffle-on ? Theme.accent : Theme.text-muted;
+                                commands: "M 16 4 L 20 8 L 16 12 V 9.5 H 14.2 L 11.8 12.6 L 14.2 15.5 H 16 V 13 L 20 17 L 16 21 V 18.5 H 13 L 9.8 14.4 L 7 18 H 4 V 15.5 H 5.8 L 8.2 12.4 L 5.8 9.5 H 4 V 7 H 7 L 9.8 10.6 L 13 6.5 H 16 Z";
+                            }
+                            shuf-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.toggle-shuffle();
+                                    key-scope.focus();
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 56px;
+                            height: 30px;
+                            y: 17px;
+                            border-radius: 8px;
+                            background: loop-ta.has-hover ? Theme.surface-hover : transparent;
+                            Text {
+                                text: root.loop-label;
+                                color: root.loop-on ? Theme.accent : Theme.text-muted;
+                                font-size: 11px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            loop-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.toggle-loop();
+                                    key-scope.focus();
+                                }
+                            }
+                        }
+
+                        spd-btn := Rectangle {
+                            width: 42px;
+                            height: 24px;
+                            y: 20px;
+                            border-radius: 6px;
+                            property <bool> custom-speed: Math.abs(root.playback-speed - 1.0) > 0.01;
+                            background: custom-speed
+                                ? (spd-ta.pressed ? Theme.surface-active-pressed : Theme.surface-active)
+                                : (spd-ta.pressed ? Theme.surface-pressed : spd-ta.has-hover ? Theme.surface-hover : Theme.surface);
+                            border-width: 1px;
+                            border-color: custom-speed || root.speed-menu-open ? Theme.accent : Theme.border;
+
+                            Text {
+                                text: root.speed-label;
+                                color: custom-speed ? Theme.accent : Theme.text-btn;
+                                font-size: 11px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+
+                            spd-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.speed-menu-open = !root.speed-menu-open;
+                                    key-scope.focus();
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 34px;
+                            height: 24px;
+                            y: 20px;
+                            border-radius: 6px;
+                            background: root.ab-loop-state > 0
+                                ? (ab-ta.pressed ? Theme.surface-active-pressed : Theme.surface-active)
+                                : (ab-ta.pressed ? Theme.surface-pressed : ab-ta.has-hover ? Theme.surface-hover : Theme.surface);
+                            border-width: 1px;
+                            border-color: root.ab-loop-state > 0 ? Theme.accent : Theme.border;
+
+                            Text {
+                                text: root.ab-loop-state == 1 ? "A.." : "A-B";
+                                color: root.ab-loop-state > 0 ? Theme.accent : Theme.text-btn;
+                                font-size: 10px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+
+                            ab-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.toggle-ab-loop();
+                                    key-scope.focus();
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 18px;
+                            height: 22px;
+                            y: 21px;
+                            Path {
+                                width: 15px;
+                                height: 15px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                fill: Theme.text-secondary;
+                                commands: "M 3 9 V 15 H 7 L 12 20 V 4 L 7 9 Z M 15.5 8.5 C 16.8 9.5 17.5 10.7 17.5 12 C 17.5 13.3 16.8 14.5 15.5 15.5 L 14.2 14 C 15 13.4 15.5 12.7 15.5 12 C 15.5 11.3 15 10.6 14.2 10 Z";
+                            }
+                        }
+
+                        SlimSlider {
+                            horizontal-stretch: 1;
+                            y: 23px;
+                            value <=> root.volume;
+                            maximum: 100;
+                            preview(v) => { root.volume-changed(v); }
+                            committed(v) => { root.volume-changed(v); }
+                        }
+
+                        Text {
+                            width: 32px;
+                            text: root.volume + "%";
+                            color: Theme.text-secondary;
+                            font-size: 11px;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+            }
+
+            // Playback Speed Popover Menu (inside normal mode scope so spd-btn stays visible)
+            if root.speed-menu-open: Rectangle {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                background: transparent;
+
+                TouchArea {
+                    clicked => { root.speed-menu-open = false; }
+                }
+
+                Rectangle {
+                    width: 76px;
+                    height: 194px;
+                    x: Math.clamp(spd-btn.absolute-position.x + spd-btn.width - self.width, 8px, parent.width - self.width - 8px);
+                    y: parent.height - self.height - 72px;
+                    background: Theme.card;
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: Theme.modal-border;
+                    clip: true;
+
+                    TouchArea {}
+
+                    VerticalLayout {
+                        padding: 4px;
+                        spacing: 2px;
+
+                        for item in [
+                            { v: 2.0, label: "2.0x" },
+                            { v: 1.75, label: "1.75x" },
+                            { v: 1.5, label: "1.5x" },
+                            { v: 1.25, label: "1.25x" },
+                            { v: 1.0, label: "1.0x" },
+                            { v: 0.75, label: "0.75x" },
+                            { v: 0.5, label: "0.5x" }
+                        ]: Rectangle {
+                            height: 25px;
+                            border-radius: 6px;
+                            property <bool> is-current: Math.abs(root.playback-speed - item.v) < 0.01;
+                            background: is-current
+                                ? Theme.surface-active
+                                : (sp-ta.pressed ? Theme.surface-pressed : sp-ta.has-hover ? Theme.surface-hover : transparent);
+
+                            Text {
+                                text: item.label;
+                                color: is-current ? Theme.accent : Theme.text-primary;
+                                font-size: 11px;
+                                font-weight: is-current ? 700 : 500;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+
+                            sp-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.select-speed(item.v);
+                                    root.speed-menu-open = false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Compact Frameless Floating Miniplayer (Ctrl+M)
+        if root.mini-mode: Rectangle {
+            width: 100%;
+            height: 100%;
+            background: Theme.bg;
+            border-width: 1px;
+            border-color: Theme.border;
+            clip: true;
+
+            VerticalLayout {
+                padding: 1px;
+                spacing: 0px;
+
+                // Slim top progress indicator
+                Rectangle {
+                    height: 3px;
+                    background: Theme.slider-track;
+                    Rectangle {
+                        x: 0px;
+                        y: 0px;
+                        height: 3px;
+                        width: root.dur-secs > 0
+                            ? parent.width * Math.clamp(root.pos-secs / Math.max(1, root.dur-secs), 0.0, 1.0)
+                            : 0px;
+                        background: Theme.accent;
+                    }
+                }
+
+                LoadingBar {
+                    active: root.is-loading-track;
+                }
+
+                HorizontalLayout {
+                    vertical-stretch: 1;
+                    padding-left: 8px;
+                    padding-right: 8px;
+                    padding-top: 6px;
+                    padding-bottom: 6px;
+                    spacing: 8px;
+                    alignment: center;
+
+                    // Draggable area (thumbnail + title/status)
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        min-width: 0px;
+                        background: transparent;
+
+                        drag-ta := TouchArea {
+                            pointer-event(e) => {
+                                if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                                    root.drag-mini-window();
+                                }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: center;
+
+                            Rectangle {
+                                width: 48px;
+                                height: 48px;
+                                border-radius: 6px;
+                                background: Theme.thumb-bg;
+                                clip: true;
+
+                                if root.has-thumbnail: Image {
+                                    width: 100%;
+                                    height: 100%;
+                                    source: root.thumbnail;
+                                    image-fit: cover;
+                                }
+
+                                if !root.has-thumbnail: Path {
+                                    width: 20px;
+                                    height: 20px;
+                                    x: (parent.width - self.width) / 2;
+                                    y: (parent.height - self.height) / 2;
+                                    viewbox-width: 24;
+                                    viewbox-height: 24;
+                                    fill: Theme.thumb-icon;
+                                    commands: "M 12 3 V 13.55 A 4 4 0 1 0 14 17 V 7 H 18 V 3 Z";
+                                }
+                            }
+
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                min-width: 0px;
+                                alignment: center;
+                                spacing: 2px;
+
+                                Text {
+                                    text: root.now-title;
+                                    color: Theme.text-primary;
+                                    font-size: 12px;
+                                    font-weight: 700;
+                                    overflow: elide;
+                                }
+
+                                Text {
+                                    text: root.dur-secs > 0
+                                        ? (root.pos-text + " / " + root.dur-text + " · " + root.status-text)
+                                        : root.status-text;
+                                    color: Theme.text-muted;
+                                    font-size: 10px;
+                                    overflow: elide;
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 4px;
+                        alignment: center;
+
+                        Rectangle {
+                            width: 28px;
+                            height: 28px;
+                            border-radius: 8px;
+                            background: mprev-ta.has-hover ? Theme.surface-hover : transparent;
+                            Path {
+                                width: 15px;
+                                height: 15px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                fill: Theme.text-btn;
+                                commands: "M 6 6 H 8.5 V 18 H 6 Z M 18 6 L 9.5 12 L 18 18 Z";
+                            }
+                            mprev-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.prev-track();
+                                    key-scope.focus();
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 34px;
+                            height: 34px;
+                            border-radius: 17px;
+                            background: mpp-ta.pressed ? Theme.accent-pressed : mpp-ta.has-hover ? Theme.accent-hover : Theme.accent;
+
+                            if root.is-playing: Path {
+                                width: 16px;
+                                height: 16px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                fill: Theme.accent-fg;
+                                commands: "M 6 5 H 10 V 19 H 6 Z M 14 5 H 18 V 19 H 14 Z";
+                            }
+
+                            if !root.is-playing: Path {
+                                width: 16px;
+                                height: 16px;
+                                x: (parent.width - self.width) / 2 + 1px;
+                                y: (parent.height - self.height) / 2;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                fill: Theme.accent-fg;
+                                commands: "M 8 5 L 19 12 L 8 19 Z";
+                            }
+
+                            mpp-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.toggle-pause();
+                                    key-scope.focus();
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 28px;
+                            height: 28px;
+                            border-radius: 8px;
+                            background: mnext-ta.has-hover ? Theme.surface-hover : transparent;
+                            Path {
+                                width: 15px;
+                                height: 15px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                fill: Theme.text-btn;
+                                commands: "M 6 6 L 14.5 12 L 6 18 Z M 15.5 6 H 18 V 18 H 15.5 Z";
+                            }
+                            mnext-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.next-track();
+                                    key-scope.focus();
+                                }
+                            }
+                        }
+
+                        // Hamburger menu button (3 bars)
+                        Rectangle {
+                            width: 28px;
+                            height: 28px;
+                            border-radius: 8px;
+                            background: mmenu-ta.pressed ? Theme.surface-pressed : mmenu-ta.has-hover ? Theme.surface-hover : Theme.surface;
+                            border-width: 1px;
+                            border-color: Theme.border;
+                            Path {
+                                width: 14px;
+                                height: 14px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                fill: Theme.text-secondary;
+                                commands: "M 4 6 H 20 V 8 H 4 Z M 4 11 H 20 V 13 H 4 Z M 4 16 H 20 V 18 H 4 Z";
+                            }
+                            mmenu-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.open-mini-menu();
+                                    key-scope.focus();
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 
     // Modal Playlist Picker Overlay (+PL)
-    if root.picker-open: Rectangle {
+    if !root.mini-mode && root.picker-open: Rectangle {
         x: 0px;
         y: 0px;
         width: 100%;
@@ -1537,204 +3546,6 @@ export component AppWindow inherits Window {
                         p-ta := TouchArea {
                             mouse-cursor: pointer;
                             clicked => { root.confirm-add-to-playlist(pname); }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // Playback Speed Popover Menu
-    if root.speed-menu-open: Rectangle {
-        x: 0px;
-        y: 0px;
-        width: 100%;
-        height: 100%;
-        background: transparent;
-
-        TouchArea {
-            clicked => { root.speed-menu-open = false; }
-        }
-
-        Rectangle {
-            width: 76px;
-            height: 194px;
-            x: 244px;
-            y: parent.height - self.height - 54px;
-            background: Theme.card;
-            border-radius: 8px;
-            border-width: 1px;
-            border-color: Theme.modal-border;
-            clip: true;
-
-            TouchArea {}
-
-            VerticalLayout {
-                padding: 4px;
-                spacing: 2px;
-
-                for item in [
-                    { v: 2.0, label: "2.0x" },
-                    { v: 1.75, label: "1.75x" },
-                    { v: 1.5, label: "1.5x" },
-                    { v: 1.25, label: "1.25x" },
-                    { v: 1.0, label: "1.0x" },
-                    { v: 0.75, label: "0.75x" },
-                    { v: 0.5, label: "0.5x" }
-                ]: Rectangle {
-                    height: 25px;
-                    border-radius: 6px;
-                    property <bool> is-current: Math.abs(root.playback-speed - item.v) < 0.01;
-                    background: is-current
-                        ? Theme.surface-active
-                        : (sp-ta.pressed ? Theme.surface-pressed : sp-ta.has-hover ? Theme.surface-hover : transparent);
-
-                    Text {
-                        text: item.label;
-                        color: is-current ? Theme.accent : Theme.text-primary;
-                        font-size: 11px;
-                        font-weight: is-current ? 700 : 500;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-
-                    sp-ta := TouchArea {
-                        mouse-cursor: pointer;
-                        clicked => {
-                            root.select-speed(item.v);
-                            root.speed-menu-open = false;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // Settings Modal Overlay
-    if root.settings-open: Rectangle {
-        x: 0px;
-        y: 0px;
-        width: 100%;
-        height: 100%;
-        background: #000000AA;
-
-        TouchArea {
-            clicked => { root.settings-open = false; }
-        }
-
-        Rectangle {
-            width: 300px;
-            height: 200px;
-            x: (parent.width - self.width) / 2;
-            y: (parent.height - self.height) / 2;
-            background: Theme.card;
-            border-radius: 10px;
-            border-width: 1px;
-            border-color: Theme.modal-border;
-            clip: true;
-
-            TouchArea {}
-
-            VerticalLayout {
-                padding: 16px;
-                spacing: 12px;
-
-                HorizontalLayout {
-                    height: 28px;
-                    spacing: 8px;
-
-                    Text {
-                        horizontal-stretch: 1;
-                        text: root.lang-en ? "Settings" : "Cài đặt";
-                        color: Theme.text-primary;
-                        font-size: 14px;
-                        font-weight: 700;
-                        vertical-alignment: center;
-                    }
-
-                    Rectangle {
-                        width: 26px;
-                        height: 26px;
-                        y: 1px;
-                        border-radius: 13px;
-                        background: st-close-ta.pressed ? Theme.danger-pressed : st-close-ta.has-hover ? Theme.btn-icon-hover : Theme.btn-icon-bg;
-                        Path {
-                            width: 10px;
-                            height: 10px;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                            viewbox-width: 24;
-                            viewbox-height: 24;
-                            fill: st-close-ta.pressed ? #FFFFFF : Theme.text-btn;
-                            commands: "M 6 4.5 L 12 10.5 L 18 4.5 L 19.5 6 L 13.5 12 L 19.5 18 L 18 19.5 L 12 13.5 L 6 19.5 L 4.5 18 L 10.5 12 L 4.5 6 Z";
-                        }
-                        st-close-ta := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.settings-open = false; }
-                        }
-                    }
-                }
-
-                // Theme Toggle
-                VerticalLayout {
-                    spacing: 6px;
-
-                    Text {
-                        text: root.lang-en ? "Theme" : "Giao diện";
-                        color: Theme.text-secondary;
-                        font-size: 11px;
-                        font-weight: 600;
-                    }
-
-                    HorizontalLayout {
-                        spacing: 8px;
-
-                        ActionPill {
-                            horizontal-stretch: 1;
-                            height: 30px;
-                            label: root.lang-en ? "Dark" : "Tối";
-                            active: !root.light-theme;
-                            clicked => { root.set-light-theme(false); }
-                        }
-
-                        ActionPill {
-                            horizontal-stretch: 1;
-                            height: 30px;
-                            label: root.lang-en ? "Light" : "Sáng";
-                            active: root.light-theme;
-                            clicked => { root.set-light-theme(true); }
-                        }
-                    }
-                }
-
-                // Language Toggle
-                VerticalLayout {
-                    spacing: 6px;
-
-                    Text {
-                        text: root.lang-en ? "Language" : "Ngôn ngữ";
-                        color: Theme.text-secondary;
-                        font-size: 11px;
-                        font-weight: 600;
-                    }
-
-                    HorizontalLayout {
-                        spacing: 8px;
-
-                        ActionPill {
-                            horizontal-stretch: 1;
-                            height: 30px;
-                            label: "Tiếng Việt";
-                            active: !root.lang-en;
-                            clicked => { root.set-lang-en(false); }
-                        }
-
-                        ActionPill {
-                            horizontal-stretch: 1;
-                            height: 30px;
-                            label: "English";
-                            active: root.lang-en;
-                            clicked => { root.set-lang-en(true); }
                         }
                     }
                 }

@@ -3820,6 +3820,7 @@ dependencies = [
  "image",
  "slint",
  "slint-build",
+ "windows",
  "windows-sys 0.59.0",
 ]
 

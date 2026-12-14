@@ -1,0 +1,31 @@
+# Tasks: `ui-shell-themes` (V1)
+
+- [x] **Spec & Tasks:** Finalize `spec/SPEC-ui-shell-themes.md`, `tasks/plan.md`, and `tasks/todo.md`.
+- [x] **Win32 Clipboard Features (`Cargo.toml`):** Add `Win32_System_DataExchange` and `Win32_System_Memory` to `windows-sys`.
+  - Acceptance: Compiles cleanly with zero new crates.
+  - Verify: `cargo test`
+  - Files: `Cargo.toml`
+- [x] **JSON Bool Helper (`src/player.rs`):** Implement `json_bool_field` + boundary unit test assertions.
+  - Acceptance: Parses `"true"`/`"false"` with delimiter checks, rejects `"true_ish"`.
+  - Verify: `cargo test player::tests`
+  - Files: `src/player.rs`
+- [x] **Media URL Guard (`src/extractor.rs`):** Implement `is_supported_media_url` + unit tests for YT/SC/Spotify vs arbitrary/unsafe URLs.
+  - Acceptance: Accepts valid YouTube, SoundCloud, Spotify URLs; rejects `https://github.com`, plain text, `file://`, multi-line strings.
+  - Verify: `cargo test extractor::tests`
+  - Files: `src/extractor.rs`
+- [x] **ThemeId & Extensible Settings (`src/settings.rs`):** Add 6 `ThemeId` presets, explicit `Default` (`resume_on_startup: true`), backwards-compatible JSON load/save, and unit tests.
+  - Acceptance: Legacy `{"theme": "light", "lang": "en"}` and all 6 themes round-trip cleanly.
+  - Verify: `cargo test settings::tests`
+  - Files: `src/settings.rs`
+- [x] **Win32 Clipboard Reader (`src/tray.rs`):** Implement RAII-safe `read_clipboard_text()`.
+  - Acceptance: Safe `CloseClipboard`/`GlobalUnlock` via drop guards and bounded `GlobalSize` scan.
+  - Verify: `cargo test` & manual `Ctrl+V` check
+  - Files: `src/tray.rs`
+- [x] **Sidebar, 6 Themes, Settings View & `Ctrl+V` FocusScope (`ui/app.slint`):** Implement full shell UI layout, `theme-id` palettes, speed popover `x: 408px`, `DarkScrollView` on Settings, placeholders `3..5`, and `key-scope`.
+  - Acceptance: Slint compiles cleanly; no clipping at `880×540`.
+  - Verify: `cargo build --release` & manual UI check
+  - Files: `ui/app.slint`
+- [x] **Backend Wiring (`src/main.rs`):** Connect new settings callbacks, `extract_quick_paste_url`, `on_quick_paste`, and unit tests.
+  - Acceptance: All unit tests pass and `Ctrl+V` calls `submit_search` only on supported media URLs.
+  - Verify: `cargo test` & `cargo build --release` & `graphify update .`
+  - Files: `src/main.rs`

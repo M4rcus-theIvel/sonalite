@@ -9,7 +9,137 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
+use crate::extractor::unescape_json_string;
 use crate::settings::{is_en, tr};
+
+pub const EQ_FREQS: [u32; 10] = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AudioDevice {
+    pub name: String,
+    pub description: String,
+}
+
+/// Builds a deterministic mpv `af` lavfi filter chain combining 10-band EQ, Pitch, and Loudnorm.
+pub fn build_mpv_af_string(eq: &[i8; 10], pitch_semitones: i8, loudnorm: bool) -> String {
+    let mut filters: Vec<String> = Vec::new();
+    let max_boost = eq.iter().map(|&g| g.clamp(-12, 12)).max().unwrap_or(0);
+    if !loudnorm && max_boost > 0 {
+        filters.push(format!("volume=-{max_boost}dB"));
+    }
+    for (&freq, &gain) in EQ_FREQS.iter().zip(eq.iter()) {
+        let g = gain.clamp(-12, 12);
+        if g != 0 {
+            filters.push(format!("equalizer=f={freq}:t=o:w=1:g={g}"));
+        }
+    }
+    let pitch = pitch_semitones.clamp(-12, 12);
+    if pitch != 0 {
+        let scale = 2.0_f64.powf(pitch as f64 / 12.0);
+        let rate = (48000.0 * scale).round() as u32;
+        let inv = (1.0 / scale).clamp(0.5, 2.0);
+        filters.push(format!(
+            "aresample=48000,asetrate={rate},aresample=48000,atempo={inv:.5}"
+        ));
+    }
+    if loudnorm {
+        filters.push("dynaudnorm=f=150:g=15".to_string());
+    }
+    if filters.is_empty() {
+        String::new()
+    } else {
+        format!("lavfi=[{}]", filters.join(","))
+    }
+}
+
+pub(crate) fn json_raw_str_token(val: &str) -> Option<&str> {
+    let bytes = val.as_bytes();
+    if bytes.first().copied() != Some(b'"') {
+        return None;
+    }
+    let mut i = 1usize;
+    while i < bytes.len() {
+        if bytes[i] == b'\\' {
+            i += 2;
+            continue;
+        }
+        if bytes[i] == b'"' {
+            return Some(&val[..=i]);
+        }
+        i += 1;
+    }
+    None
+}
+
+pub fn parse_audio_device_list(json_line: &str) -> Vec<AudioDevice> {
+    let trimmed = json_line.trim();
+    let arr_slice = if let Some(data_start) = find_json_key_value_start(trimmed, "data") {
+        data_start
+    } else if trimmed.starts_with('[') {
+        trimmed
+    } else {
+        return Vec::new();
+    };
+    let Some(after_open) = arr_slice.strip_prefix('[') else {
+        return Vec::new();
+    };
+
+    let bytes = after_open.as_bytes();
+    let mut i = 0usize;
+    let mut in_str = false;
+    let mut obj_start: Option<usize> = None;
+    let mut depth = 0usize;
+    let mut out = Vec::new();
+
+    while i < bytes.len() {
+        let b = bytes[i];
+        if in_str {
+            if b == b'\\' {
+                i += 2;
+                continue;
+            }
+            if b == b'"' {
+                in_str = false;
+            }
+            i += 1;
+            continue;
+        }
+        match b {
+            b'"' => in_str = true,
+            b'{' => {
+                if depth == 0 {
+                    obj_start = Some(i);
+                }
+                depth += 1;
+            }
+            b'}' => {
+                if depth > 0 {
+                    depth -= 1;
+                    if depth == 0 {
+                        if let Some(start) = obj_start.take() {
+                            let obj = &after_open[start..=i];
+                            let name = find_json_key_value_start(obj, "name")
+                                .and_then(json_raw_str_token)
+                                .and_then(unescape_json_string);
+                            let desc = find_json_key_value_start(obj, "description")
+                                .and_then(json_raw_str_token)
+                                .and_then(unescape_json_string)
+                                .unwrap_or_default();
+                            if let Some(name) = name.filter(|n| !n.is_empty()) {
+                                let description = if desc.is_empty() { name.clone() } else { desc };
+                                out.push(AudioDevice { name, description });
+                            }
+                        }
+                    }
+                }
+            }
+            b']' if depth == 0 => break,
+            _ => {}
+        }
+        i += 1;
+    }
+    out
+}
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 pub const DEFAULT_PIPE: &str = r"\\.\pipe\sonalite_mpv";
@@ -137,7 +267,7 @@ pub fn json_escape(s: &str) -> String {
     out
 }
 
-fn find_json_key_value_start<'a>(line: &'a str, key: &str) -> Option<&'a str> {
+pub(crate) fn find_json_key_value_start<'a>(line: &'a str, key: &str) -> Option<&'a str> {
     let bytes = line.as_bytes();
     let mut i = 0;
     while i < bytes.len() {
@@ -243,6 +373,26 @@ pub fn json_str_field(line: &str, key: &str) -> Option<String> {
     None
 }
 
+pub fn json_bool_field(line: &str, key: &str) -> Option<bool> {
+    let val = find_json_key_value_start(line, key)?;
+    let (parsed, len) = if val.starts_with("true") {
+        (true, 4)
+    } else if val.starts_with("false") {
+        (false, 5)
+    } else {
+        return None;
+    };
+    let after = val.as_bytes().get(len).copied();
+    if matches!(
+        after,
+        None | Some(b',') | Some(b'}') | Some(b']') | Some(b' ') | Some(b'\t') | Some(b'\r') | Some(b'\n')
+    ) {
+        Some(parsed)
+    } else {
+        None
+    }
+}
+
 pub fn process_event_stream<R, F, E, P>(
     reader: &mut R,
     closed: &AtomicBool,
@@ -251,11 +401,12 @@ pub fn process_event_stream<R, F, E, P>(
     on_progress: &P,
 ) where
     R: BufRead,
-    F: Fn(),
-    E: Fn(String),
-    P: Fn(u64, u64),
+    F: Fn(u64),
+    E: Fn(u64, String),
+    P: Fn(u64, u64, u64),
 {
     let mut raw_buf = Vec::with_capacity(256);
+    let mut stream_gen: u64 = 0;
     let mut cur_pos: u64 = 0;
     let mut cur_dur: u64 = 0;
     let mut last_sent: (u64, u64) = (u64::MAX, u64::MAX);
@@ -270,16 +421,27 @@ pub fn process_event_stream<R, F, E, P>(
                 // Use lossy UTF-8 so non-UTF-8 media tags/Windows errors never kill event_thread.
                 let line = String::from_utf8_lossy(&raw_buf);
                 match json_str_field(&line, "event").as_deref() {
-                    Some("end-file") => match json_str_field(&line, "reason").as_deref() {
-                        Some("eof") => on_eof(),
-                        Some("error") => {
-                            let err = json_str_field(&line, "file_error").unwrap_or_else(|| {
-                                tr("Lỗi phát âm thanh", "Audio playback error").to_string()
-                            });
-                            on_error(err);
+                    Some("start-file") => {
+                        stream_gen += 1;
+                        cur_pos = 0;
+                        cur_dur = 0;
+                        last_sent = (u64::MAX, u64::MAX);
+                    }
+                    Some("end-file") => {
+                        match json_str_field(&line, "reason").as_deref() {
+                            Some("eof") => on_eof(stream_gen),
+                            Some("error") => {
+                                let err = json_str_field(&line, "file_error").unwrap_or_else(|| {
+                                    tr("Lỗi phát âm thanh", "Audio playback error").to_string()
+                                });
+                                on_error(stream_gen, err);
+                            }
+                            _ => {}
                         }
-                        _ => {}
-                    },
+                        cur_pos = 0;
+                        cur_dur = 0;
+                        last_sent = (u64::MAX, u64::MAX);
+                    }
                     Some("property-change") => {
                         let prop_id = json_u64_field(&line, "id");
                         let val = json_f64_field(&line, "data")
@@ -293,7 +455,7 @@ pub fn process_event_stream<R, F, E, P>(
                         }
                         if (cur_pos, cur_dur) != last_sent {
                             last_sent = (cur_pos, cur_dur);
-                            on_progress(cur_pos, cur_dur);
+                            on_progress(stream_gen, cur_pos, cur_dur);
                         }
                     }
                     _ => {}
@@ -307,6 +469,7 @@ pub struct MpvPlayer {
     child: Mutex<Option<Child>>,
     cmd_pipe: Mutex<Option<BufReader<File>>>,
     req_id: AtomicU64,
+    play_gen: AtomicU64,
     closed: Arc<AtomicBool>,
     event_thread: Mutex<Option<JoinHandle<()>>>,
 }
@@ -319,9 +482,9 @@ impl MpvPlayer {
         on_progress: P,
     ) -> Result<Self, String>
     where
-        F: Fn() + Send + Sync + 'static,
-        E: Fn(String) + Send + Sync + 'static,
-        P: Fn(u64, u64) + Send + Sync + 'static,
+        F: Fn(u64) + Send + Sync + 'static,
+        E: Fn(u64, String) + Send + Sync + 'static,
+        P: Fn(u64, u64, u64) + Send + Sync + 'static,
     {
         let mpv_bin = find_mpv()?;
         let ipc_arg = format!("--input-ipc-server={pipe_name}");
@@ -334,6 +497,7 @@ impl MpvPlayer {
                 "--audio-display=no",
                 "--demuxer-max-bytes=2M",
                 "--demuxer-max-back-bytes=1M",
+                "--stream-lavf-o=reconnect=1,reconnect_streamed=1,reconnect_delay_max=3",
                 &ipc_arg,
             ])
             .stdin(Stdio::null())
@@ -380,6 +544,7 @@ impl MpvPlayer {
             child: Mutex::new(Some(child)),
             cmd_pipe: Mutex::new(Some(BufReader::new(cmd_file))),
             req_id: AtomicU64::new(0),
+            play_gen: AtomicU64::new(0),
             closed,
             event_thread: Mutex::new(None),
         };
@@ -421,44 +586,48 @@ impl MpvPlayer {
         })
     }
 
-    fn send_command_raw(&self, cmd_array_json: &str) -> bool {
+    fn send_command_response(&self, cmd_array_json: &str) -> Option<String> {
         if self.closed.load(Ordering::Relaxed) {
-            return false;
+            return None;
         }
         let mut guard = self.cmd_pipe.lock().unwrap();
-        let Some(reader) = guard.as_mut() else {
-            return false;
-        };
+        let reader = guard.as_mut()?;
         let req_id = self.req_id.fetch_add(1, Ordering::Relaxed) + 1;
         let payload = format!(r#"{{"command":{cmd_array_json},"request_id":{req_id}}}"#);
         if reader.get_mut().write_all(payload.as_bytes()).is_err()
             || reader.get_mut().write_all(b"\n").is_err()
             || reader.get_mut().flush().is_err()
         {
-            return false;
+            return None;
         }
 
         let mut raw_buf = Vec::with_capacity(128);
         loop {
             raw_buf.clear();
             match reader.read_until(b'\n', &mut raw_buf) {
-                Ok(0) => return false,
+                Ok(0) => return None,
                 Err(e) if e.kind() == ErrorKind::Interrupted => continue,
-                Err(_) => return false,
+                Err(_) => return None,
                 Ok(_) => {
                     let line = String::from_utf8_lossy(&raw_buf);
                     if json_u64_field(&line, "request_id") == Some(req_id) {
-                        return true;
+                        return Some(line.into_owned());
                     }
                 }
             }
         }
     }
 
-    pub fn play(&self, url: &str) {
+    fn send_command_raw(&self, cmd_array_json: &str) -> bool {
+        self.send_command_response(cmd_array_json).is_some()
+    }
+
+    pub fn play(&self, url: &str) -> u64 {
+        let gen = self.play_gen.fetch_add(1, Ordering::SeqCst) + 1;
         let escaped = json_escape(url);
         self.send_command_raw(&format!(r#"["loadfile",{escaped},"replace"]"#));
         self.send_command_raw(r#"["set_property","pause",false]"#);
+        gen
     }
 
     pub fn set_pause(&self, paused: bool) {
@@ -484,6 +653,31 @@ impl MpvPlayer {
         }
         let s = speed.clamp(0.25, 4.0);
         self.send_command_raw(&format!(r#"["set_property","speed",{s:.2}]"#));
+    }
+
+    pub fn set_audio_filters(&self, af: &str) {
+        let escaped = json_escape(af);
+        self.send_command_raw(&format!(r#"["set_property","af",{escaped}]"#));
+    }
+
+    pub fn set_ab_loop(&self, a: Option<u64>, b: Option<u64>) {
+        let a_val = a.map_or_else(|| "\"no\"".to_string(), |v| v.to_string());
+        let b_val = b.map_or_else(|| "\"no\"".to_string(), |v| v.to_string());
+        self.send_command_raw(&format!(r#"["set_property","ab-loop-a",{a_val}]"#));
+        self.send_command_raw(&format!(r#"["set_property","ab-loop-b",{b_val}]"#));
+    }
+
+    pub fn list_audio_devices(&self) -> Vec<AudioDevice> {
+        let Some(resp) = self.send_command_response(r#"["get_property","audio-device-list"]"#)
+        else {
+            return Vec::new();
+        };
+        parse_audio_device_list(&resp)
+    }
+
+    pub fn set_audio_device(&self, name: &str) {
+        let escaped = json_escape(name);
+        self.send_command_raw(&format!(r#"["set_property","audio-device",{escaped}]"#));
     }
 
     pub fn stop(&self) {
@@ -562,35 +756,48 @@ mod tests {
         assert_eq!(json_f64_field(prog, "data"), Some(125.432));
         let prog_null = r#"{"event":"property-change","id":2,"name":"duration","data":null}"#;
         assert_eq!(json_f64_field(prog_null, "data"), None);
+
+        let bools = r#"{"a":true,"b":false,"c":true_ish,"d":"true"}"#;
+        assert_eq!(json_bool_field(bools, "a"), Some(true));
+        assert_eq!(json_bool_field(bools, "b"), Some(false));
+        assert_eq!(json_bool_field(bools, "c"), None);
+        assert_eq!(json_bool_field(bools, "d"), None);
+        assert_eq!(json_bool_field(bools, "missing"), None);
     }
 
     #[test]
     fn test_event_parser_survives_non_utf8_bytes() {
         let mut payload = Vec::new();
         payload.extend_from_slice(b"{\"event\":\"log\",\"text\":\"\xFF\xFE\"}\n");
+        payload.extend_from_slice(b"{\"event\":\"start-file\",\"playlist_entry_id\":1}\n");
         payload.extend_from_slice(b"{\"event\":\"property-change\",\"id\":2,\"data\":120.5}\n");
         payload.extend_from_slice(b"{\"event\":\"property-change\",\"id\":1,\"data\":5.2}\n");
         payload.extend_from_slice(b"{\"event\":\"end-file\",\"reason\":\"eof\",\"playlist_entry_id\":1}\n");
+        payload.extend_from_slice(b"{\"event\":\"start-file\",\"playlist_entry_id\":2}\n");
+        payload.extend_from_slice(b"{\"event\":\"property-change\",\"id\":1,\"data\":1.0}\n");
 
         let mut reader = Cursor::new(payload);
         let closed = AtomicBool::new(false);
-        let eof_count = AtomicU64::new(0);
+        let eof_gens = Mutex::new(Vec::new());
         let progress_calls = Mutex::new(Vec::new());
 
         process_event_stream(
             &mut reader,
             &closed,
-            &|| {
-                eof_count.fetch_add(1, Ordering::Relaxed);
+            &|gen| {
+                eof_gens.lock().unwrap().push(gen);
             },
-            &|_| {},
-            &|pos, dur| {
-                progress_calls.lock().unwrap().push((pos, dur));
+            &|_, _| {},
+            &|gen, pos, dur| {
+                progress_calls.lock().unwrap().push((gen, pos, dur));
             },
         );
 
-        assert_eq!(eof_count.load(Ordering::Relaxed), 1);
-        assert_eq!(*progress_calls.lock().unwrap(), vec![(0, 120), (5, 120)]);
+        assert_eq!(*eof_gens.lock().unwrap(), vec![1]);
+        assert_eq!(
+            *progress_calls.lock().unwrap(),
+            vec![(1, 0, 120), (1, 5, 120), (2, 1, 0)]
+        );
     }
 
     #[test]
@@ -609,5 +816,50 @@ mod tests {
         );
 
         let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn test_build_mpv_af_string() {
+        assert_eq!(build_mpv_af_string(&[0; 10], 0, false), "");
+
+        let mut bass = [0i8; 10];
+        bass[0] = 6;
+        bass[1] = 20; // clamps to 12
+        let af_eq = build_mpv_af_string(&bass, 0, false);
+        assert_eq!(
+            af_eq,
+            "lavfi=[volume=-12dB,equalizer=f=32:t=o:w=1:g=6,equalizer=f=64:t=o:w=1:g=12]"
+        );
+
+        let af_pitch = build_mpv_af_string(&[0; 10], 1, false);
+        assert!(af_pitch.starts_with("lavfi=[aresample=48000,asetrate="));
+        assert!(af_pitch.contains(",aresample=48000,atempo="));
+
+        let af_all = build_mpv_af_string(&[2, 0, 0, 0, 0, 0, 0, 0, 0, -2], -12, true);
+        assert!(!af_all.contains("volume=-"));
+        assert!(af_all.contains("equalizer=f=32:t=o:w=1:g=2"));
+        assert!(af_all.contains("equalizer=f=16000:t=o:w=1:g=-2"));
+        assert!(af_all.contains("aresample=48000,asetrate=24000,aresample=48000,atempo=2.00000"));
+        assert!(af_all.ends_with(",dynaudnorm=f=150:g=15]"));
+    }
+
+    #[test]
+    fn test_parse_audio_device_list() {
+        let resp = r#"{"data":[{"name":"auto","description":"Autoselect device"},{"name":"wasapi/{0.0.0.00000000}.{1234-abcd}","description":"Speakers (Realtek\u0020\"HD\" Audio)"}],"request_id":7,"error":"success"}"#;
+        let devs = parse_audio_device_list(resp);
+        assert_eq!(
+            devs,
+            vec![
+                AudioDevice {
+                    name: "auto".into(),
+                    description: "Autoselect device".into(),
+                },
+                AudioDevice {
+                    name: "wasapi/{0.0.0.00000000}.{1234-abcd}".into(),
+                    description: "Speakers (Realtek \"HD\" Audio)".into(),
+                },
+            ]
+        );
+        assert!(parse_audio_device_list(r#"{"error":"property unavailable"}"#).is_empty());
     }
 }
