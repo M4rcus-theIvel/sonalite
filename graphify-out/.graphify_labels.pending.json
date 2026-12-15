@@ -30,5 +30,7 @@
   "40": "ThemeId",
   "41": "find_json_key_value_start",
   "42": "parse_tracks_and_playlist_title",
-  "43": "can_retry_yt_0s_error"
+  "43": "can_retry_yt_0s_error",
+  "44": "pathbuf",
+  "45": "pick_next_auto_search_track"
 }
