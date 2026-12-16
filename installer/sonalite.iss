@@ -1,5 +1,5 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "3.1.1"
+  #define MyAppVersion "4.0.0"
 #endif
 
 #define MyAppName "SonaLite"

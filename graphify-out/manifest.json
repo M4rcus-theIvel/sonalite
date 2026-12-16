@@ -71,12 +71,6 @@
     "ast_hash": "14534d234358bbfe77ea6b926b413d94",
     "semantic_hash": "14534d234358bbfe77ea6b926b413d94"
   },
-  "CSE203_Final_Exam_01.md": {
-    "mtime": 1797234558.4384089,
-    "seen": 1797267656.639106,
-    "ast_hash": "a1fd006ccbb0b50fedbe2239f8387d99",
-    "semantic_hash": ""
-  },
   "spec/SPEC-ui-shell-themes.md": {
     "mtime": 1797267364.8475685,
     "seen": 1797267656.6391134,
@@ -99,12 +93,6 @@
     "mtime": 1797267642.148793,
     "seen": 1797267656.6391237,
     "ast_hash": "2faaeee162ac18b855badcfd13e0ef7f",
-    "semantic_hash": ""
-  },
-  "CSE203_Final_Exam_01.pdf": {
-    "mtime": 1797235570.7593472,
-    "seen": 1797267656.6391265,
-    "ast_hash": "25b7e5238bef93281877ca6f0f8bff73",
     "semantic_hash": ""
   },
   "assets/icon_64.png": {

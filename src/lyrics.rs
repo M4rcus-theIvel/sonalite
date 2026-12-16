@@ -1,7 +1,7 @@
 use crate::extractor::{fetch_url_bytes, unescape_json_string};
 use crate::player::{find_json_key_value_start, json_f64_field, json_raw_str_token};
 
-const LRCLIB_UA: &str = "SonaLite/3.1.1 (https://github.com/M4rcus-theIvel/sonalite)";
+const LRCLIB_UA: &str = "SonaLite/4.0.0 (https://github.com/M4rcus-theIvel/sonalite)";
 const LRCLIB_MAX_BYTES: usize = 512 * 1024;
 const LRCLIB_TIMEOUT_SECS: u64 = 8;
 
